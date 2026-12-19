@@ -1,0 +1,55 @@
+name: Validate RedScope v2.2.0.1
+
+on:
+  push:
+    branches: [feature/multilingual]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Windows / .NET Framework 4.8
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - name: Checkout candidate
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Locate MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Rebuild Release Any CPU
+        shell: pwsh
+        run: |
+          msbuild RedScope.sln /t:Rebuild /p:Configuration=Release /p:Platform="Any CPU" /p:TargetFrameworkVersion=v4.8 /v:minimal /m
+          if ($LASTEXITCODE -ne 0) { throw "MSBuild failed" }
+
+      - name: Validate EXE and package candidate
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $exe = 'RedScope/bin/Release/RedScope.exe'
+          if (-not (Test-Path -LiteralPath $exe)) { throw 'RedScope.exe was not produced' }
+          $version = (Get-Item -LiteralPath $exe).VersionInfo.FileVersion
+          if ($version -ne '2.2.0.1') { throw "Unexpected file version: $version" }
+          # The portable executable is the only runtime file; fail rather than silently omit dependencies.
+          $extra = Get-ChildItem 'RedScope/bin/Release' -File | Where-Object { $_.Extension -in @('.dll', '.config') }
+          if ($extra) { throw "Unexpected runtime files: $($extra.Name -join ', ')" }
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          $zip = 'dist/RedScope_v2.2.0.1_Windows_Portable.zip'
+          Compress-Archive -LiteralPath $exe -DestinationPath $zip -CompressionLevel Optimal
+          $hash = (Get-FileHash -Algorithm SHA256 -LiteralPath $zip).Hash.ToLowerInvariant()
+          Set-Content -LiteralPath 'dist/SHA256SUMS.txt' -Value "$hash  RedScope_v2.2.0.1_Windows_Portable.zip" -Encoding ascii
+          Write-Host "Portable archive SHA256: $hash"
+
+      - name: Upload candidate only (no release)
+        uses: actions/upload-artifact@v4
+        with:
+          name: RedScope-v2.2.0.1-candidate
+          path: dist/
+          if-no-files-found: error
