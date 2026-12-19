@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 
 Imports System
@@ -32,7 +32,7 @@ Namespace RedScope.Forms
         ''' Fija un tamaño estable y evita una ventana adicional en la barra de tareas.
         ''' </summary>
         Private Sub ConfigureWindow()
-            Text = "IP pública"
+            Text = Lang.T("public.window")
             StartPosition = FormStartPosition.CenterParent
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
@@ -67,14 +67,14 @@ Namespace RedScope.Forms
             }
             AppIconHelper.AssignTo(iconPicture, 48)
             Dim title As New Label With {
-                .Text = "IP PÚBLICA",
+                .Text = Lang.T("main.public"),
                 .Font = New Font("Segoe UI Semibold", 17.0F),
                 .ForeColor = Color.White,
                 .AutoSize = True,
                 .Location = New Point(84, 15)
             }
             Dim subtitle As New Label With {
-                .Text = "Consulta externa únicamente bajo demanda",
+                .Text = Lang.T("public.subtitle"),
                 .ForeColor = Color.FromArgb(182, 202, 226),
                 .AutoSize = True,
                 .Location = New Point(87, 49)
@@ -84,7 +84,7 @@ Namespace RedScope.Forms
             header.Controls.Add(subtitle)
             Controls.Add(header)
 
-            _statusLabel.Text = "Consultando la dirección pública..."
+            _statusLabel.Text = Lang.T("public.query")
             _statusLabel.ForeColor = Color.FromArgb(90, 105, 124)
             _statusLabel.AutoSize = True
             _statusLabel.Location = New Point(24, 102)
@@ -99,7 +99,7 @@ Namespace RedScope.Forms
             _addressLabel.Size = New Size(462, 43)
             Controls.Add(_addressLabel)
 
-            _sourceLabel.Text = "Fuente: pendiente"
+            _sourceLabel.Text = Lang.T("public.pending")
             _sourceLabel.ForeColor = Color.FromArgb(90, 105, 124)
             _sourceLabel.AutoSize = True
             _sourceLabel.Location = New Point(25, 173)
@@ -111,8 +111,7 @@ Namespace RedScope.Forms
                 .BackColor = Color.FromArgb(235, 244, 255)
             }
             Dim privacyLabel As New Label With {
-                .Text = "Al abrir o actualizar se contacta un servicio externo por HTTPS. " &
-                        "No se envían datos del escaneo y la IP obtenida no se guarda.",
+                .Text = Lang.T("public.privacy"),
                 .ForeColor = Color.FromArgb(42, 77, 119),
                 .AutoSize = False,
                 .Location = New Point(12, 9),
@@ -121,10 +120,10 @@ Namespace RedScope.Forms
             privacyPanel.Controls.Add(privacyLabel)
             Controls.Add(privacyPanel)
 
-            ConfigureActionButton(_copyButton, "Copiar", Color.FromArgb(28, 151, 103), New Point(174, 270), 92)
-            ConfigureActionButton(_refreshButton, "Actualizar", Color.FromArgb(42, 113, 204), New Point(273, 270), 102)
+            ConfigureActionButton(_copyButton, Lang.T("action.copy"), Color.FromArgb(28, 151, 103), New Point(146, 270), 98)
+            ConfigureActionButton(_refreshButton, Lang.T("action.refresh"), Color.FromArgb(42, 113, 204), New Point(251, 270), 125)
             Dim closeButton As New Button With {
-                .Text = "Cerrar",
+                .Text = Lang.T("action.close"),
                 .DialogResult = DialogResult.Cancel,
                 .BackColor = Color.FromArgb(90, 105, 124),
                 .ForeColor = Color.White,
@@ -184,8 +183,8 @@ Namespace RedScope.Forms
                 If currentCancellation.IsCancellationRequested OrElse IsDisposed Then Return
 
                 _addressLabel.Text = result.Address
-                _sourceLabel.Text = "Fuente: " & result.Source
-                _statusLabel.Text = "Dirección pública detectada"
+                _sourceLabel.Text = Lang.T("public.source", result.Source)
+                _statusLabel.Text = Lang.T("public.detected")
                 _statusLabel.ForeColor = Color.FromArgb(28, 151, 103)
                 _copyButton.Enabled = True
             Catch ex As OperationCanceledException
@@ -193,10 +192,10 @@ Namespace RedScope.Forms
             Catch ex As Exception
                 If currentCancellation.IsCancellationRequested OrElse IsDisposed Then Return
 
-                _addressLabel.Text = "No disponible"
+                _addressLabel.Text = Lang.T("public.unavailable")
                 _addressLabel.ForeColor = Color.FromArgb(207, 68, 72)
-                _sourceLabel.Text = "Fuente: sin respuesta"
-                _statusLabel.Text = "No se pudo obtener la IP. Comprueba Internet, proxy o firewall."
+                _sourceLabel.Text = Lang.T("public.noresponse")
+                _statusLabel.Text = Lang.T("public.failed")
                 _statusLabel.ForeColor = Color.FromArgb(207, 68, 72)
             Finally
                 If Not IsDisposed AndAlso ReferenceEquals(_queryCancellation, currentCancellation) Then
@@ -213,10 +212,10 @@ Namespace RedScope.Forms
         ''' </summary>
         Private Sub SetBusyState(busy As Boolean)
             If busy Then
-                _addressLabel.Text = "Consultando..."
+                _addressLabel.Text = Lang.T("public.waiting")
                 _addressLabel.ForeColor = Color.FromArgb(42, 113, 204)
-                _sourceLabel.Text = "Fuente: pendiente"
-                _statusLabel.Text = "Consultando la dirección pública..."
+                _sourceLabel.Text = Lang.T("public.pending")
+                _statusLabel.Text = Lang.T("public.query")
                 _statusLabel.ForeColor = Color.FromArgb(90, 105, 124)
                 _copyButton.Enabled = False
             End If
@@ -232,10 +231,10 @@ Namespace RedScope.Forms
 
             Try
                 Clipboard.SetText(_addressLabel.Text)
-                _statusLabel.Text = "Dirección copiada al portapapeles"
+                _statusLabel.Text = Lang.T("public.copied")
                 _statusLabel.ForeColor = Color.FromArgb(28, 151, 103)
             Catch ex As Exception
-                MessageBox.Show("Windows no permitió acceder al portapapeles.", "IP pública",
+                MessageBox.Show(Lang.T("public.clipError"), Lang.T("public.window"),
                                 MessageBoxButtons.OK, MessageBoxIcon.Warning)
             End Try
         End Sub

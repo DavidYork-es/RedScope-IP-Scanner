@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 
 Imports System
@@ -32,7 +32,7 @@ Namespace RedScope.Core
             errorMessage = String.Empty
 
             If String.IsNullOrWhiteSpace(text) Then
-                errorMessage = "Introduce una IP, un rango o una red CIDR."
+                errorMessage = Lang.T("ip.empty")
                 Return False
             End If
 
@@ -52,8 +52,7 @@ Namespace RedScope.Core
                 Dim blockCount As ULong = CULng(endValue) - CULng(startValue) + 1UL
                 If blockCount > CULng(MaximumAddresses) OrElse
                    CULng(values.Count) + blockCount > CULng(MaximumAddresses) Then
-                    errorMessage = "El barrido está limitado a " & MaximumAddresses.ToString("N0", CultureInfo.CurrentCulture) &
-                                   " direcciones por seguridad. Divide la red en varios rangos."
+                    errorMessage = Lang.T("ip.limit", MaximumAddresses.ToString("N0", CultureInfo.CurrentCulture))
                     Return False
                 End If
 
@@ -68,7 +67,7 @@ Namespace RedScope.Core
                                Select(Function(value) FromUInt32(value)).ToList()
 
             If addresses.Count = 0 Then
-                errorMessage = "El rango no contiene ninguna dirección utilizable."
+                errorMessage = Lang.T("ip.noUsable")
                 Return False
             End If
 
@@ -93,7 +92,7 @@ Namespace RedScope.Core
 
             Dim singleAddress As IPAddress = Nothing
             If Not TryParseIpv4(block, singleAddress) Then
-                errorMessage = "Dirección IPv4 no válida: " & block
+                errorMessage = Lang.T("ip.invalid", block)
                 Return False
             End If
 
@@ -114,7 +113,7 @@ Namespace RedScope.Core
             Dim rightText As String = block.Substring(dashIndex + 1).Trim()
             Dim firstAddress As IPAddress = Nothing
             If Not TryParseIpv4(leftText, firstAddress) Then
-                errorMessage = "Inicio de rango no válido: " & leftText
+                errorMessage = Lang.T("ip.badStart", leftText)
                 Return False
             End If
 
@@ -126,14 +125,14 @@ Namespace RedScope.Core
                 bytes(3) = CByte(lastOctet)
                 lastAddress = New IPAddress(bytes)
             ElseIf Not TryParseIpv4(rightText, lastAddress) Then
-                errorMessage = "Final de rango no válido: " & rightText
+                errorMessage = Lang.T("ip.badEnd", rightText)
                 Return False
             End If
 
             startValue = ToUInt32(firstAddress)
             endValue = ToUInt32(lastAddress)
             If endValue < startValue Then
-                errorMessage = "El final del rango es anterior al inicio: " & block
+                errorMessage = Lang.T("ip.badOrder", block)
                 Return False
             End If
 
@@ -154,7 +153,7 @@ Namespace RedScope.Core
             If parts.Length <> 2 OrElse Not TryParseIpv4(parts(0).Trim(), baseAddress) OrElse
                Not Integer.TryParse(parts(1).Trim(), NumberStyles.None, CultureInfo.InvariantCulture, prefix) OrElse
                prefix < 0 OrElse prefix > 32 Then
-                errorMessage = "Red CIDR no válida: " & block
+                errorMessage = Lang.T("ip.badCidr", block)
                 Return False
             End If
 

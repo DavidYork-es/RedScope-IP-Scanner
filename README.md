@@ -1,8 +1,11 @@
+> **Multilingual development version v2.2.0.1:** Seven built-in languages (ES/CA/EN/FR/DE/IT/PT), one EXE and session-only selection. Windows validation pending. See [README_MULTILINGUE.txt](README_MULTILINGUE.txt) and [version.mod](version.mod).
+
 # RedScope IP Scanner Advanced
 
 **Portable IPv4 network discovery and diagnostic utility for Windows**, written in **VB.NET / .NET Framework 4.8**.
 
-**Current version:** `2.1.0.3`  
+**Source version:** `2.2.0.1`  
+**Previous stable release:** `2.1.0.3`  
 **Author:** DavidYork · GitHub: [@DavidYork-es](https://github.com/DavidYork-es)  
 **Documentation:** English · [Español](README.es.md)
 

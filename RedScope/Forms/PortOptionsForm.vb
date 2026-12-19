@@ -41,7 +41,7 @@ Namespace RedScope.Forms
         ''' Construye el diálogo por código para no depender de archivos .resx externos.
         ''' </summary>
         Private Sub InitializeInterface()
-            Text = "Puertos y rendimiento"
+            Text = Lang.T("ports.window")
             StartPosition = FormStartPosition.CenterParent
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
@@ -62,14 +62,14 @@ Namespace RedScope.Forms
                 .BackColor = Color.FromArgb(18, 35, 58)
             }
             Dim title As New Label With {
-                .Text = "PUERTOS Y RENDIMIENTO",
+                .Text = Lang.T("ports.title"),
                 .ForeColor = Color.White,
                 .Font = New Font("Segoe UI Semibold", 15.0F),
                 .AutoSize = True,
                 .Location = New Point(20, 12)
             }
             Dim subtitle As New Label With {
-                .Text = "Selecciona sólo lo necesario. Los cambios duran únicamente esta sesión.",
+                .Text = Lang.T("ports.subtitle"),
                 .ForeColor = Color.FromArgb(176, 196, 222),
                 .AutoSize = True,
                 .Location = New Point(22, 42)
@@ -79,7 +79,7 @@ Namespace RedScope.Forms
             Controls.Add(header)
 
             Dim profileLabel As New Label With {
-                .Text = "PERFILES RÁPIDOS",
+                .Text = Lang.T("ports.profiles"),
                 .ForeColor = Color.FromArgb(70, 84, 103),
                 .Font = New Font("Segoe UI Semibold", 8.5F),
                 .AutoSize = True,
@@ -87,7 +87,8 @@ Namespace RedScope.Forms
             }
             Controls.Add(profileLabel)
 
-            Dim profileNames As String() = {"Básico", "Web + remoto", "Industrial", "Todos", "Ninguno"}
+            Dim profileNames As String() = {Lang.T("ports.basic"), Lang.T("ports.web"),
+                                           Lang.T("ports.industrial"), Lang.T("ports.all"), Lang.T("ports.none")}
             Dim profileColors As Color() = {
                 Color.FromArgb(42, 113, 204), Color.FromArgb(0, 145, 140),
                 Color.FromArgb(132, 89, 183), Color.FromArgb(71, 85, 105), Color.FromArgb(160, 72, 72)
@@ -95,7 +96,7 @@ Namespace RedScope.Forms
             For index As Integer = 0 To profileNames.Length - 1
                 Dim button As New Button With {
                     .Text = profileNames(index),
-                    .Tag = profileNames(index),
+                    .Tag = index,
                     .FlatStyle = FlatStyle.Flat,
                     .BackColor = profileColors(index),
                     .ForeColor = Color.White,
@@ -109,7 +110,7 @@ Namespace RedScope.Forms
             Next
 
             Dim portsLabel As New Label With {
-                .Text = "SERVICIOS TCP",
+                .Text = Lang.T("ports.services"),
                 .ForeColor = Color.FromArgb(70, 84, 103),
                 .Font = New Font("Segoe UI Semibold", 8.5F),
                 .AutoSize = True,
@@ -130,7 +131,7 @@ Namespace RedScope.Forms
             Controls.Add(_portsList)
 
             Dim customLabel As New Label With {
-                .Text = "PUERTOS ADICIONALES",
+                .Text = Lang.T("ports.extra"),
                 .ForeColor = Color.FromArgb(70, 84, 103),
                 .Font = New Font("Segoe UI Semibold", 8.5F),
                 .AutoSize = True,
@@ -140,19 +141,19 @@ Namespace RedScope.Forms
 
             _customPorts.Location = New Point(20, 377)
             _customPorts.Size = New Size(318, 25)
-            _customPorts.PlaceholderTextCompat("Ejemplo: 81, 10000-10010")
+            _customPorts.PlaceholderTextCompat(Lang.T("ports.example"))
             Controls.Add(_customPorts)
 
             Dim optionsGroup As New GroupBox With {
-                .Text = " Opciones de identificación ",
+                .Text = Lang.T("ports.identify"),
                 .Location = New Point(356, 355),
                 .Size = New Size(314, 83),
                 .ForeColor = Color.FromArgb(52, 68, 88)
             }
-            _resolveDns.Text = "Resolver nombre DNS"
+            _resolveDns.Text = Lang.T("ports.resolveDns")
             _resolveDns.Location = New Point(17, 23)
             _resolveDns.AutoSize = True
-            _resolveMac.Text = "Obtener MAC y fabricante (red local)"
+            _resolveMac.Text = Lang.T("ports.resolveMac")
             _resolveMac.Location = New Point(17, 49)
             _resolveMac.AutoSize = True
             optionsGroup.Controls.Add(_resolveDns)
@@ -168,26 +169,27 @@ Namespace RedScope.Forms
             ConfigureNumeric(_pingTimeout, 100, 5000, 450, New Point(104, 9))
             ConfigureNumeric(_tcpTimeout, 100, 5000, 350, New Point(104, 42))
             performancePanel.Controls.Add(CreateCaption("Ping (ms)", New Point(10, 13)))
-            performancePanel.Controls.Add(CreateCaption("Puerto (ms)", New Point(10, 46)))
+            performancePanel.Controls.Add(CreateCaption(Lang.T("ports.timeoutPort"), New Point(10, 46)))
             performancePanel.Controls.Add(_pingTimeout)
             performancePanel.Controls.Add(_tcpTimeout)
             ConfigureNumeric(_dnsTimeout, 100, 10000, 900, New Point(242, 9))
             ConfigureNumeric(_concurrency, 1, 256, 12, New Point(242, 42))
             performancePanel.Controls.Add(CreateCaption("DNS", New Point(183, 13)))
-            performancePanel.Controls.Add(CreateCaption("Hilos", New Point(183, 46)))
+            performancePanel.Controls.Add(CreateCaption(Lang.T("ports.threads"), New Point(183, 46)))
             performancePanel.Controls.Add(_dnsTimeout)
             performancePanel.Controls.Add(_concurrency)
             Controls.Add(performancePanel)
 
             Dim hint As New Label With {
-                .Text = "Más puertos y timeouts altos aumentan la precisión, pero alargan el escaneo.",
+                .Text = Lang.T("ports.hint"),
                 .ForeColor = Color.FromArgb(91, 104, 120),
-                .AutoSize = True,
-                .Location = New Point(356, 460)
+                .AutoSize = False,
+                .Size = New Size(314, 55),
+                .Location = New Point(356, 457)
             }
             Controls.Add(hint)
 
-            _acceptButton.Text = "Aceptar"
+            _acceptButton.Text = Lang.T("action.ok")
             _acceptButton.Size = New Size(105, 34)
             _acceptButton.Location = New Point(449, 518)
             _acceptButton.BackColor = Color.FromArgb(28, 132, 91)
@@ -197,7 +199,7 @@ Namespace RedScope.Forms
             AddHandler _acceptButton.Click, AddressOf OnAccept
             Controls.Add(_acceptButton)
 
-            _cancelButton.Text = "Cancelar"
+            _cancelButton.Text = Lang.T("action.cancel")
             _cancelButton.Size = New Size(105, 34)
             _cancelButton.Location = New Point(565, 518)
             _cancelButton.BackColor = Color.FromArgb(226, 232, 240)
@@ -260,14 +262,15 @@ Namespace RedScope.Forms
             If button Is Nothing Then Return
 
             Dim selectedPorts As List(Of Integer)
-            Select Case Convert.ToString(button.Tag, Globalization.CultureInfo.InvariantCulture)
-                Case "Básico"
+             ' El identificador de perfil es un entero inmutable, no la etiqueta traducida.
+            Select Case Convert.ToInt32(button.Tag, Globalization.CultureInfo.InvariantCulture)
+                Case 0
                     selectedPorts = PortProfiles.BasicPorts()
-                Case "Web + remoto"
+                Case 1
                     selectedPorts = PortProfiles.WebAndRemotePorts()
-                Case "Industrial"
+                Case 2
                     selectedPorts = PortProfiles.IndustrialPorts()
-                Case "Todos"
+                Case 3
                     selectedPorts = PortProfiles.AllCatalogPorts()
                 Case Else
                     selectedPorts = New List(Of Integer)()
@@ -292,7 +295,7 @@ Namespace RedScope.Forms
             Dim custom As List(Of Integer) = Nothing
             Dim errorMessage As String = String.Empty
             If Not PortProfiles.TryParse(_customPorts.Text, custom, errorMessage) Then
-                MessageBox.Show(errorMessage, "Puertos", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show(errorMessage, Lang.T("main.ports"), MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 _customPorts.Focus()
                 Return
             End If
@@ -300,26 +303,22 @@ Namespace RedScope.Forms
 
             ' El límite es para la unión final, pues cada entrada puede cumplirlo por separado.
             If selectedPorts.Count > 1024 Then
-                MessageBox.Show("Se permiten como máximo 1.024 puertos distintos por barrido.",
-                                "Puertos", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show(Lang.T("ports.max1024"),
+                                Lang.T("main.ports"), MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 _customPorts.Focus()
                 Return
             End If
 
             If selectedPorts.Count > 16 Then
                 Dim intensiveAnswer As DialogResult = MessageBox.Show(
-                    "Has seleccionado " & selectedPorts.Count.ToString() & " puertos por cada dirección IP." &
-                    Environment.NewLine & Environment.NewLine &
-                    "Este perfil puede ser identificado como un escaneo intensivo por herramientas de seguridad." &
-                    Environment.NewLine & "¿Deseas utilizarlo durante esta sesión?",
-                    "Perfil intensivo", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+                    Lang.T("ports.warnIntensive", selectedPorts.Count),
+                    Lang.T("msg.intenseTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 If intensiveAnswer <> DialogResult.Yes Then Return
             End If
 
             If selectedPorts.Count = 0 Then
                 Dim answer As DialogResult = MessageBox.Show(
-                    "No se comprobará ningún puerto. Sólo se descubrirán equipos que respondan a ping." & Environment.NewLine &
-                    "¿Deseas continuar?", "Sin puertos TCP", MessageBoxButtons.YesNo, MessageBoxIcon.Question)
+                    Lang.T("ports.noports"), Lang.T("ports.noportsTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                 If answer <> DialogResult.Yes Then Return
             End If
 

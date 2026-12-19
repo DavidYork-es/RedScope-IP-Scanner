@@ -1,4 +1,8 @@
-﻿REDSCOPE v2.1.0.3
+AVISO V2.2.0.1 MULTILINGUE (VALIDACION PENDIENTE)
+Siete idiomas integrados en Languages.vb; selector en cabecera; una sola EXE.
+Compilacion Windows pendiente. Consulte README_MULTILINGUE.txt y version.mod.
+
+REDSCOPE v2.2.0.1
 ==================
 
 ENTREGA DEL PROYECTO

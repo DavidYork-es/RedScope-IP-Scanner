@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 
 Imports System
@@ -92,12 +92,12 @@ Namespace RedScope.Models
         Public ReadOnly Property StatusText As String
             Get
                 If IsHistorical Then
-                    If String.Equals(HistorySource, "Caché ARP", StringComparison.OrdinalIgnoreCase) Then Return "Rastro ARP"
-                    Return "Histórico"
+                    If String.Equals(HistorySource, "Caché ARP", StringComparison.OrdinalIgnoreCase) Then Return Lang.T("status.arp")
+                    Return Lang.T("status.history")
                 End If
-                If PingSucceeded Then Return "Activo"
-                If OpenPorts.Count > 0 Then Return "Activo (TCP)"
-                Return "Sin respuesta"
+                If PingSucceeded Then Return Lang.T("status.online")
+                If OpenPorts.Count > 0 Then Return Lang.T("status.onlineTcp")
+                Return Lang.T("status.offline")
             End Get
         End Property
     End Class
