@@ -14,13 +14,13 @@ Namespace RedScope.Forms
         Inherits Form
 
         Public Sub New()
-            Text = "Acerca de RedScope"
+            Text = Lang.T("about.window")
             StartPosition = FormStartPosition.CenterParent
             FormBorderStyle = FormBorderStyle.FixedDialog
             MaximizeBox = False
             MinimizeBox = False
             ShowInTaskbar = False
-            ClientSize = New Size(515, 401)
+            ClientSize = New Size(530, 455)
             BackColor = Color.White
             Font = New Font("Segoe UI", 9.0F)
             Try
@@ -46,7 +46,7 @@ Namespace RedScope.Forms
             }
             Dim version As String = Assembly.GetExecutingAssembly().GetName().Version.ToString()
             Dim versionLabel As New Label With {
-                .Text = "Versión " & version & "  ·  .NET Framework 4.8",
+                .Text = Lang.T("about.version", version),
                 .ForeColor = Color.FromArgb(182, 202, 226),
                 .AutoSize = True,
                 .Location = New Point(94, 55)
@@ -57,52 +57,47 @@ Namespace RedScope.Forms
             Controls.Add(header)
 
             Dim description As New Label With {
-                .Text = "Escáner IPv4 compacto para inventario y diagnóstico." & Environment.NewLine & Environment.NewLine &
-                        "• Descubrimiento ICMP y TCP incluso cuando el ping está filtrado." & Environment.NewLine &
-                        "• Nombre DNS, dirección MAC y fabricante mediante tabla local." & Environment.NewLine &
-                        "• Perfiles de puertos, pausa real, búsqueda y exportación CSV." & Environment.NewLine &
-                        "• Rastros temporales de la caché ARP diferenciados en gris claro." & Environment.NewLine &
-                        "• Portable: no usa el Registro ni conserva configuración o historial." & Environment.NewLine &
-                        "• IP pública opcional: consulta HTTPS sólo al solicitarla." & Environment.NewLine &
-                        "• Sin telemetría; el escaneo local no se envía a Internet.",
+                .Text = Lang.T("about.description"),
                 .ForeColor = Color.FromArgb(45, 58, 75),
-                .AutoSize = True,
-                .Location = New Point(24, 116)
+                .AutoSize = False,
+                .Size = New Size(481, 181),
+                .Location = New Point(24, 108)
             }
             Controls.Add(description)
 
             Dim ownerLabel As New Label With {
-                .Text = "Creador, diseñador y propietario: DavidYork · GitHub: @DavidYork-es",
+                .Text = Lang.T("about.owner"),
                 .ForeColor = Color.FromArgb(42, 113, 204),
                 .Font = New Font("Segoe UI Semibold", 9.0F),
-                .AutoSize = True,
-                .Location = New Point(24, 264)
+                .AutoSize = False,
+                .Size = New Size(481, 36),
+                .Location = New Point(24, 294)
             }
             Controls.Add(ownerLabel)
 
             Dim warningPanel As New Panel With {
-                .Location = New Point(24, 286),
-                .Size = New Size(467, 61),
+                .Location = New Point(24, 337),
+                .Size = New Size(481, 61),
                 .BackColor = Color.FromArgb(255, 248, 225)
             }
             Dim warning As New Label With {
-                .Text = "Uso responsable: explora únicamente redes propias o para las que dispongas de autorización.",
+                .Text = Lang.T("about.warning"),
                 .ForeColor = Color.FromArgb(121, 82, 18),
                 .AutoSize = False,
                 .Location = New Point(13, 11),
-                .Size = New Size(438, 40)
+                .Size = New Size(452, 40)
             }
             warningPanel.Controls.Add(warning)
             Controls.Add(warningPanel)
 
             Dim closeButton As New Button With {
-                .Text = "Cerrar",
+                .Text = Lang.T("action.close"),
                 .DialogResult = DialogResult.OK,
                 .BackColor = Color.FromArgb(42, 113, 204),
                 .ForeColor = Color.White,
                 .FlatStyle = FlatStyle.Flat,
                 .Size = New Size(105, 34),
-                .Location = New Point(386, 360)
+                .Location = New Point(400, 411)
             }
             closeButton.FlatAppearance.BorderSize = 0
             Controls.Add(closeButton)

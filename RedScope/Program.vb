@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 Option Infer On
 
@@ -22,7 +22,7 @@ Namespace RedScope
             Dim ownsMutex As Boolean = False
             Using instanceMutex As New Mutex(True, "Local\RedScope_1_0", ownsMutex)
                 If Not ownsMutex Then
-                    MessageBox.Show("RedScope ya está abierto.", "RedScope",
+                    MessageBox.Show(Lang.T("msg.appRunning"), "RedScope",
                                     MessageBoxButtons.OK, MessageBoxIcon.Information)
                     Return
                 End If
@@ -43,8 +43,7 @@ Namespace RedScope
         ''' Informa de un fallo inesperado sin publicar datos técnicos de la red.
         ''' </summary>
         Private Shared Sub OnThreadException(sender As Object, e As ThreadExceptionEventArgs)
-            MessageBox.Show("Se ha producido un error inesperado:" & Environment.NewLine &
-                            e.Exception.Message,
+            MessageBox.Show(Lang.T("msg.appException", e.Exception.Message),
                             "RedScope", MessageBoxButtons.OK, MessageBoxIcon.Error)
         End Sub
     End Class

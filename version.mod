@@ -1,5 +1,41 @@
-﻿REDSCOPE - HISTORIAL DE VERSIONES
+REDSCOPE - HISTORIAL DE VERSIONES
 =================================
+
+[2.2.0.1] - 10/11/2026 - CORRECCION DE COMPILACION BC30989
+- Corregida la inicializacion del Label subtitle en Forms/LocalNetworksForm.vb.
+- Eliminada asignacion duplicada AutoSize=True, conservando AutoSize=False
+  junto a AutoEllipsis=True y Size=753x30 para la presentacion multilingue.
+- Revision estatica de inicializadores With { } en los fuentes VB.NET: no se
+  detectan otras propiedades duplicadas al nivel del inicializador.
+- Sin cambios en las traducciones, motor de escaneo, redes, puertos, opciones,
+  formato CSV, persistencia o requisitos de permisos.
+- AssemblyVersion, AssemblyFileVersion, manifiesto y script de compilacion a 2.2.0.1.
+- Proyecto local de pruebas. Sin compilacion real Windows en este entorno;
+  la verificacion por Visual Studio 2026 sigue pendiente.
+- Entrega de fuentes local el 10/11/2026. Incorporacion a rama de desarrollo
+  feature/multilingual el 19/12/2026; pendiente de validacion y publicacion binaria.
+
+[2.2.0.0] - 10/11/2026 - EDICION MULTILINGUE (FUENTES PARA PRUEBAS)
+- Siete idiomas incorporados en RedScope/Languages.vb: ES, CA, EN, FR, DE, IT, PT.
+- Selector de iniciales directamente en la cabecera superior, entre logotipo y
+  botones de IP PUBLICA y Ayuda. Idioma activo con fondo blanco.
+- Idioma inicial detectado mediante CurrentUICulture; ingles si no esta soportado.
+- Cambio en caliente de interfaz, resultados, contadores y estados durante el escaneo,
+  sin reconstruir el formulario, perder comentarios ni detener trabajadores.
+- Traducciones en ventanas principal, red local, opciones de puertos, IP publica y About,
+  asi como validaciones de rangos IPv4, puertos y mensajes de error.
+- Correccion tecnica: colores basados en propiedades de ScanResult y no cadenas
+  traducidas. Perfiles basados en indices estables y no etiquetas.
+- Nombres internos del DataTable, busqueda, ordenacion y columnas inalterados.
+- CSV con cabeceras y valores tecnicos historicos en castellano, independientemente
+  del idioma seleccionado. Comentarios y datos de usuario se mantienen.
+- Solo cambia la presentacion; motor ICMP/TCP, ARP, DNS y consulta de IP no modificados.
+- Sin preferencias persistentes, Registro, archivos de idiomas, DLL de recursos
+  externas, telemetria nueva ni permisos adicionales.
+- Versiones AssemblyVersion, AssemblyFileVersion, manifiesto y compilador actualizadas.
+- PROYECTO DE PRUEBAS: auditoria estatica en entorno Linux; sin compilacion ni
+  validacion de interfaz en Windows. Debe compilarse y probarse en Visual Studio 2026.
+- Esta evolucion NO se ha publicado en GitHub ni SourceForge.
 
 [2.1.0.3] - 07/11/2026 - CORRECCION DE COMPATIBILIDAD VB.NET 4.8
 - Eliminadas las referencias a constantes de control y a funciones de conversion de

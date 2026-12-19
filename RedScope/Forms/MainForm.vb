@@ -44,6 +44,17 @@ Namespace RedScope.Forms
         Private ReadOnly _localRangeButton As New Button()
         Private ReadOnly _publicIpButton As New Button()
         Private ReadOnly _infoButton As New Button()
+        ' Selector situado en la banda azul, según la captura de referencia.
+        ' Son iniciales de dos letras, sin iconos ni archivos adicionales.
+        Private ReadOnly _languageButtons As New List(Of Button)()
+        Private _subtitleLabel As Label
+
+        ' Se guarda el último mensaje por IDENTIFICADOR, no su traducción.
+        ' Así puede cambiarse el idioma durante un escaneo activo.
+        Private _statusKey As String = "status.ready"
+        Private _statusArguments As Object() = New Object() {}
+        Private _counterKey As String = "counter.zero"
+        Private _counterArguments As Object() = New Object() {}
         Private ReadOnly _grid As New BufferedDataGridView()
         Private ReadOnly _progressBar As New ProgressBar()
         Private ReadOnly _statusLabel As New Label()
@@ -111,7 +122,7 @@ Namespace RedScope.Forms
         ''' Todos los recursos gráficos se generan en ejecución para mantener un único EXE.
         ''' </summary>
         Private Sub InitializeInterface()
-            Text = "RedScope · Escáner IPv4"
+            Text = Lang.T("main.title")
             StartPosition = FormStartPosition.CenterScreen
             ClientSize = New Size(1180, 700)
             MinimumSize = New Size(1020, 560)
@@ -150,6 +161,7 @@ Namespace RedScope.Forms
             CreateContextMenu()
             ConfigureEvents()
             ConfigureToolTips()
+            RefreshLanguageButtons()
         End Sub
 
         ''' <summary>
@@ -172,13 +184,16 @@ Namespace RedScope.Forms
                 .Location = New Point(64, 8)
             }
             Dim subtitle As New Label With {
-                .Text = "Escáner IPv4 · inventario y diagnóstico",
+                .Text = Lang.T("main.subtitle"),
+                .Tag = "L:main.subtitle",
                 .ForeColor = Color.FromArgb(171, 194, 222),
-                .AutoSize = True,
+                .AutoSize = False,
+                .AutoEllipsis = True,
+                .Size = New Size(248, 20),
                 .Location = New Point(66, 33)
             }
 
-            ConfigureButton(_publicIpButton, "IP PÚBLICA", Blue, 105)
+            ConfigureButton(_publicIpButton, Lang.T("main.public"), Blue, 105)
             _publicIpButton.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             ConfigureButton(_infoButton, "?", Color.FromArgb(42, 61, 85), 38)
             _infoButton.Anchor = AnchorStyles.Top Or AnchorStyles.Right
@@ -192,11 +207,130 @@ Namespace RedScope.Forms
 
             panel.Controls.Add(iconPicture)
             panel.Controls.Add(title)
+            _subtitleLabel = subtitle
+            _toolTip.SetToolTip(subtitle, Lang.T("main.subtitle"))
             panel.Controls.Add(subtitle)
             panel.Controls.Add(_publicIpButton)
             panel.Controls.Add(_infoButton)
+
+            ' Las siete iniciales caben incluso a 1020 px de ancho, sin tapar
+            ' los botones de IP pública / ayuda ni el título de RedScope.
+            Dim codes As String() = {"es", "ca", "en", "fr", "de", "it", "pt"}
+            For index As Integer = 0 To codes.Length - 1
+                Dim selectedCode As String = codes(index)
+                Dim languageButton As New Button With {
+                    .Text = selectedCode.ToUpperInvariant(),
+                    .Tag = selectedCode,
+                    .AccessibleName = "Language " & selectedCode.ToUpperInvariant(),
+                    .FlatStyle = FlatStyle.Flat,
+                    .Font = New Font("Segoe UI Semibold", 9.0F),
+                    .Cursor = Cursors.Hand,
+                    .Size = New Size(45, 30),
+                    .Location = New Point(332 + (index * 70), 14),
+                    .TabStop = True
+                }
+                languageButton.FlatAppearance.BorderSize = 1
+                AddHandler languageButton.Click, AddressOf OnLanguageButtonClick
+                _languageButtons.Add(languageButton)
+                panel.Controls.Add(languageButton)
+            Next
+            RefreshLanguageButtons()
             Return panel
         End Function
+
+        ''' <summary>
+        ''' Cambia el idioma al pulsar sus iniciales; no modifica el idioma
+        ''' regional del sistema ni guarda preferencias en disco/Registro.
+        ''' </summary>
+        Private Sub OnLanguageButtonClick(sender As Object, e As EventArgs)
+            Dim button As Button = TryCast(sender, Button)
+            If button Is Nothing Then Return
+            Dim code As String = TryCast(button.Tag, String)
+            If Not Lang.SelectLanguage(code) Then Return
+            ApplyLanguage()
+        End Sub
+
+        ''' <summary>
+        ''' Destaca de forma inequívoca el idioma seleccionado con un fondo claro.
+        ''' No utiliza banderas ni recursos externos para preservar un solo EXE.
+        ''' </summary>
+        Private Sub RefreshLanguageButtons()
+            For Each button As Button In _languageButtons
+                Dim selected As Boolean = String.Equals(TryCast(button.Tag, String), Lang.CurrentCode,
+                                                        StringComparison.OrdinalIgnoreCase)
+                button.BackColor = If(selected, Color.White, Color.FromArgb(36, 65, 100))
+                button.ForeColor = If(selected, Navy, Color.FromArgb(221, 232, 248))
+                button.FlatAppearance.BorderColor = If(selected, Color.White, Color.FromArgb(92, 122, 156))
+                _toolTip.SetToolTip(button, Lang.T("main.tip.language"))
+            Next
+        End Sub
+
+        ''' <summary>
+        ''' Conserva un mensaje y sus argumentos originales; la presentación se
+        ''' vuelve a calcular siempre en el idioma vigente.
+        ''' </summary>
+        Private Sub SetStatus(key As String, ParamArray arguments As Object())
+            _statusKey = key
+            _statusArguments = arguments
+            _statusLabel.Text = Lang.T(key, arguments)
+        End Sub
+
+        ''' <summary>
+        ''' Permite que los contadores finales, en curso o vacíos se traduzcan
+        ''' en caliente sin modificar los datos numéricos del escaneo.
+        ''' </summary>
+        Private Sub SetCounters(key As String, ParamArray arguments As Object())
+            _counterKey = key
+            _counterArguments = arguments
+            _countersLabel.Text = Lang.T(key, arguments)
+        End Sub
+
+        ''' <summary>
+        ''' Refresca únicamente la presentación: el escáner, sus sockets,
+        ''' resultados, comentarios y filtros se mantienen sin reinicializarse.
+        ''' </summary>
+        Private Sub ApplyLanguage()
+            SuspendLayout()
+            Try
+                Text = Lang.T("main.title")
+                Lang.RefreshControls(Me)
+                _pauseButton.Text = Lang.T(If(_scanPaused, "main.resume", "main.pause"))
+                _searchText.PlaceholderTextCompat(Lang.T("main.searchHint"))
+                _statusLabel.Text = Lang.T(_statusKey, _statusArguments)
+                _countersLabel.Text = Lang.T(_counterKey, _counterArguments)
+                UpdatePortSummary()
+                ConfigureToolTips()
+                CreateContextMenu()
+                UpdateGridHeadings()
+                RefreshLanguageButtons()
+                ' Sólo se vuelven a proyectar filas ya presentes en el DataTable.
+                ' Las claves internas y el contenido del usuario no se reescriben.
+                For Each result As ScanResult In _allResults.Values
+                    If _table.Rows.Find(result.Address.ToString()) IsNot Nothing Then
+                        UpsertTableRow(result)
+                    End If
+                Next
+                ApplyFilter(Nothing, EventArgs.Empty)
+                _grid.Invalidate()
+            Finally
+                ResumeLayout(True)
+            End Try
+        End Sub
+
+        ''' <summary>
+        ''' Traducir HeaderText no cambia ni DataPropertyName ni los nombres
+        ''' utilizados por DataView.RowFilter, búsqueda y edición de comentarios.
+        ''' </summary>
+        Private Sub UpdateGridHeadings()
+            _grid.Columns("Estado").HeaderText = Lang.T("main.col.state")
+            _grid.Columns("Nombre").HeaderText = Lang.T("main.col.name")
+            _grid.Columns("MAC").HeaderText = Lang.T("main.col.mac")
+            _grid.Columns("Fabricante").HeaderText = Lang.T("main.col.vendor")
+            _grid.Columns("Latencia").HeaderText = Lang.T("main.col.latency")
+            _grid.Columns("Puertos").HeaderText = Lang.T("main.col.open")
+            _grid.Columns("Última evidencia").HeaderText = Lang.T("main.col.last")
+            _grid.Columns("Comentario").HeaderText = Lang.T("main.col.comment")
+        End Sub
 
         ''' <summary>
         ''' Barra principal con rango expansible y acciones de exploración.
@@ -210,7 +344,8 @@ Namespace RedScope.Forms
 
             Dim rangePanel As New Panel With {.Dock = DockStyle.Fill, .Margin = New Padding(0, 0, 10, 0)}
             Dim rangeLabel As New Label With {
-                .Text = "RANGO IPv4",
+                .Text = Lang.T("main.range"),
+                .Tag = "L:main.range",
                 .Font = New Font("Segoe UI Semibold", 8.5F),
                 .ForeColor = Color.FromArgb(73, 87, 106),
                 .AutoSize = True,
@@ -235,12 +370,19 @@ Namespace RedScope.Forms
                 .Margin = Padding.Empty,
                 .Padding = New Padding(0, 16, 0, 0)
             }
-            ConfigureButton(_localRangeButton, "Mi red", Color.FromArgb(90, 105, 124), 78)
-            ConfigureButton(_startButton, "Iniciar", Green, 88)
-            ConfigureButton(_pauseButton, "Pausar", Amber, 88)
-            ConfigureButton(_stopButton, "Detener", Red, 88)
-            ConfigureButton(_portsButton, "Puertos", Blue, 91)
-            ConfigureButton(_exportButton, "Exportar", Color.FromArgb(96, 81, 164), 91)
+            ConfigureButton(_localRangeButton, Lang.T("main.local"), Color.FromArgb(90, 105, 124), 96)
+            ConfigureButton(_startButton, Lang.T("main.start"), Green, 94)
+            ConfigureButton(_pauseButton, Lang.T("main.pause"), Amber, 94)
+            ConfigureButton(_stopButton, Lang.T("main.stop"), Red, 94)
+            ConfigureButton(_portsButton, Lang.T("main.ports"), Blue, 96)
+            ConfigureButton(_exportButton, Lang.T("main.export"), Color.FromArgb(96, 81, 164), 117)
+            Lang.Bind(_publicIpButton, "main.public")
+            Lang.Bind(_localRangeButton, "main.local")
+            Lang.Bind(_startButton, "main.start")
+            Lang.Bind(_pauseButton, "main.pause")
+            Lang.Bind(_stopButton, "main.stop")
+            Lang.Bind(_portsButton, "main.ports")
+            Lang.Bind(_exportButton, "main.export")
             buttons.Controls.Add(_localRangeButton)
             buttons.Controls.Add(_startButton)
             buttons.Controls.Add(_pauseButton)
@@ -270,22 +412,24 @@ Namespace RedScope.Forms
             _portSummaryLabel.Location = New Point(15, 13)
             panel.Controls.Add(_portSummaryLabel)
 
-            _showOffline.Text = "Mostrar sin respuesta"
+            Lang.Bind(_showOffline, "main.offline")
             _showOffline.AutoSize = True
             _showOffline.ForeColor = Color.FromArgb(57, 72, 91)
             _showOffline.Location = New Point(278, 11)
             panel.Controls.Add(_showOffline)
 
             Dim historyLegend As New Label With {
-                .Text = "◌ Histórico / rastro ARP",
+                .Text = Lang.T("main.legend"),
+                .Tag = "L:main.legend",
                 .AutoSize = True,
                 .ForeColor = Color.FromArgb(112, 120, 132),
-                .Location = New Point(430, 13)
+                .Location = New Point(475, 13)
             }
             panel.Controls.Add(historyLegend)
 
             Dim searchCaption As New Label With {
-                .Text = "BUSCAR",
+                .Text = Lang.T("main.search"),
+                .Tag = "L:main.search",
                 .Font = New Font("Segoe UI Semibold", 8.0F),
                 .ForeColor = Color.FromArgb(73, 87, 106),
                 .AutoSize = True,
@@ -295,7 +439,7 @@ Namespace RedScope.Forms
             _searchText.Size = New Size(230, 25)
             _searchText.Anchor = AnchorStyles.Top Or AnchorStyles.Right
             _searchText.Location = New Point(panel.Width - 245, 8)
-            _searchText.PlaceholderTextCompat("nombre, IP, MAC, puerto...")
+            _searchText.PlaceholderTextCompat(Lang.T("main.searchHint"))
             AddHandler panel.Resize,
                 Sub(sender As Object, e As EventArgs)
                     searchCaption.Left = Math.Max(500, panel.ClientSize.Width - 314)
@@ -311,14 +455,14 @@ Namespace RedScope.Forms
         ''' </summary>
         Private Function CreateStatusBar() As Control
             Dim panel As New Panel With {.Dock = DockStyle.Fill, .BackColor = Navy, .Margin = Padding.Empty}
-            _statusLabel.Text = "Preparado"
+            SetStatus("status.ready")
             _statusLabel.ForeColor = Color.White
             _statusLabel.AutoEllipsis = True
             _statusLabel.Location = New Point(14, 8)
             _statusLabel.Size = New Size(420, 19)
             _statusLabel.Anchor = AnchorStyles.Left Or AnchorStyles.Top Or AnchorStyles.Right
 
-            _countersLabel.Text = "0 activos · 0 sin respuesta"
+            SetCounters("counter.zero")
             _countersLabel.ForeColor = Color.FromArgb(190, 208, 229)
             _countersLabel.TextAlign = ContentAlignment.MiddleRight
             _countersLabel.Size = New Size(330, 20)
@@ -395,20 +539,21 @@ Namespace RedScope.Forms
             _grid.GridColor = Color.FromArgb(226, 232, 240)
             _grid.DataSource = _view
 
-            _grid.Columns.Add(CreateTextColumn("Estado", "Estado", 112, True))
-            _grid.Columns.Add(CreateTextColumn("Nombre", "Nombre", 155, True))
+            _grid.Columns.Add(CreateTextColumn("Estado", Lang.T("main.col.state"), 112, True))
+            _grid.Columns.Add(CreateTextColumn("Nombre", Lang.T("main.col.name"), 155, True))
             Dim ipColumn As DataGridViewTextBoxColumn = CreateTextColumn("IP", "IP", 112, True)
             ipColumn.SortMode = DataGridViewColumnSortMode.Programmatic
             _grid.Columns.Add(ipColumn)
-            _grid.Columns.Add(CreateTextColumn("MAC", "Dirección MAC", 125, True))
-            _grid.Columns.Add(CreateTextColumn("Fabricante", "Fabricante", 135, True))
-            _grid.Columns.Add(CreateTextColumn("Latencia", "Latencia", 70, True))
-            _grid.Columns.Add(CreateTextColumn("Puertos", "Puertos abiertos", 180, True))
-            _grid.Columns.Add(CreateTextColumn("Última evidencia", "Última evidencia", 125, True))
-            Dim commentColumn As DataGridViewTextBoxColumn = CreateTextColumn("Comentario", "Comentario", 190, False)
+            _grid.Columns.Add(CreateTextColumn("MAC", Lang.T("main.col.mac"), 125, True))
+            _grid.Columns.Add(CreateTextColumn("Fabricante", Lang.T("main.col.vendor"), 135, True))
+            _grid.Columns.Add(CreateTextColumn("Latencia", Lang.T("main.col.latency"), 70, True))
+            _grid.Columns.Add(CreateTextColumn("Puertos", Lang.T("main.col.open"), 180, True))
+            _grid.Columns.Add(CreateTextColumn("Última evidencia", Lang.T("main.col.last"), 125, True))
+            Dim commentColumn As DataGridViewTextBoxColumn = CreateTextColumn("Comentario", Lang.T("main.col.comment"), 190, False)
             commentColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             commentColumn.MinimumWidth = 130
             _grid.Columns.Add(commentColumn)
+            UpdateGridHeadings()
         End Sub
 
         Private Shared Function CreateTextColumn(dataProperty As String,
@@ -429,16 +574,18 @@ Namespace RedScope.Forms
         ''' Menú contextual con acciones útiles sin ocupar espacio permanente.
         ''' </summary>
         Private Sub CreateContextMenu()
+            Dim previous As ContextMenuStrip = _grid.ContextMenuStrip
             Dim menu As New ContextMenuStrip()
-            menu.Items.Add("Copiar IP", Nothing, Sub(sender, e) CopySelectedValue("IP"))
-            menu.Items.Add("Copiar MAC", Nothing, Sub(sender, e) CopySelectedValue("MAC"))
+            menu.Items.Add(Lang.T("main.menu.copyip"), Nothing, Sub(sender, e) CopySelectedValue("IP"))
+            menu.Items.Add(Lang.T("main.menu.copymac"), Nothing, Sub(sender, e) CopySelectedValue("MAC"))
             menu.Items.Add(New ToolStripSeparator())
-            menu.Items.Add("Abrir HTTP", Nothing, Sub(sender, e) OpenSelectedUrl(False))
-            menu.Items.Add("Abrir HTTPS", Nothing, Sub(sender, e) OpenSelectedUrl(True))
-            menu.Items.Add("Abrir carpeta compartida", Nothing, Sub(sender, e) OpenSharedFolder())
-            menu.Items.Add("Conectar por RDP", Nothing, Sub(sender, e) OpenRdp())
-            menu.Items.Add("Ping continuo", Nothing, Sub(sender, e) OpenContinuousPing())
+            menu.Items.Add(Lang.T("main.menu.http"), Nothing, Sub(sender, e) OpenSelectedUrl(False))
+            menu.Items.Add(Lang.T("main.menu.https"), Nothing, Sub(sender, e) OpenSelectedUrl(True))
+            menu.Items.Add(Lang.T("main.menu.share"), Nothing, Sub(sender, e) OpenSharedFolder())
+            menu.Items.Add(Lang.T("main.menu.rdp"), Nothing, Sub(sender, e) OpenRdp())
+            menu.Items.Add(Lang.T("main.menu.ping"), Nothing, Sub(sender, e) OpenContinuousPing())
             _grid.ContextMenuStrip = menu
+            If previous IsNot Nothing Then previous.Dispose()
         End Sub
 
         ''' <summary>
@@ -464,16 +611,17 @@ Namespace RedScope.Forms
         End Sub
 
         Private Sub ConfigureToolTips()
-            _toolTip.SetToolTip(_rangeText, "Formatos: 192.168.1.1-254 · rango completo · IP única · 192.168.1.0/24 · varios separados por ;")
-            _toolTip.SetToolTip(_localRangeButton, "Muestra todas las interfaces IPv4 y permite elegir un rango")
-            _toolTip.SetToolTip(_publicIpButton, "Consulta y muestra la IP pública sólo bajo demanda")
-            _toolTip.SetToolTip(_startButton, "Iniciar un nuevo barrido (F5)")
-            _toolTip.SetToolTip(_pauseButton, "Pausar o reanudar la asignación de nuevas IP (F6)")
-            _toolTip.SetToolTip(_stopButton, "Cancelar el barrido actual (Esc)")
-            _toolTip.SetToolTip(_portsButton, "Elegir servicios TCP, timeouts y concurrencia")
-            _toolTip.SetToolTip(_exportButton, "Exportar las filas visibles a CSV UTF-8")
-            _toolTip.SetToolTip(_searchText, "Filtra todas las columnas visibles")
-            _toolTip.SetToolTip(_grid, "Las filas grises proceden únicamente de la caché ARP actual de Windows")
+            If _subtitleLabel IsNot Nothing Then _toolTip.SetToolTip(_subtitleLabel, Lang.T("main.subtitle"))
+            _toolTip.SetToolTip(_rangeText, Lang.T("main.tip.range"))
+            _toolTip.SetToolTip(_localRangeButton, Lang.T("main.tip.local"))
+            _toolTip.SetToolTip(_publicIpButton, Lang.T("main.tip.public"))
+            _toolTip.SetToolTip(_startButton, Lang.T("main.tip.start"))
+            _toolTip.SetToolTip(_pauseButton, Lang.T("main.tip.pause"))
+            _toolTip.SetToolTip(_stopButton, Lang.T("main.tip.stop"))
+            _toolTip.SetToolTip(_portsButton, Lang.T("main.tip.ports"))
+            _toolTip.SetToolTip(_exportButton, Lang.T("main.tip.export"))
+            _toolTip.SetToolTip(_searchText, Lang.T("main.tip.search"))
+            _toolTip.SetToolTip(_grid, Lang.T("main.tip.arp"))
         End Sub
 
         ''' <summary>
@@ -485,7 +633,7 @@ Namespace RedScope.Forms
             Dim addresses As List(Of IPAddress) = Nothing
             Dim errorMessage As String = String.Empty
             If Not IpRangeParser.TryParse(_rangeText.Text, addresses, errorMessage) Then
-                MessageBox.Show(errorMessage, "Rango IPv4", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show(errorMessage, Lang.T("msg.range"), MessageBoxButtons.OK, MessageBoxIcon.Warning)
                 _rangeText.Focus()
                 Return
             End If
@@ -493,12 +641,9 @@ Namespace RedScope.Forms
             Dim maximumTcpAttempts As Long = CLng(addresses.Count) * CLng(_settings.Ports.Count)
             If maximumTcpAttempts > 4000L Then
                 Dim answer As DialogResult = MessageBox.Show(
-                    "Este barrido puede realizar hasta " & maximumTcpAttempts.ToString("N0") &
-                    " conexiones TCP (" & addresses.Count.ToString("N0") & " IP × " &
-                    _settings.Ports.Count.ToString("N0") & " puertos)." & Environment.NewLine & Environment.NewLine &
-                    "Las herramientas de seguridad corporativa pueden identificarlo como un escaneo intensivo." &
-                    Environment.NewLine & "Continúa únicamente si la red está autorizada.",
-                    "Barrido intensivo", MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
+                    Lang.T("msg.intensive", maximumTcpAttempts.ToString("N0"),
+                           addresses.Count.ToString("N0"), _settings.Ports.Count.ToString("N0")),
+                    Lang.T("msg.intenseTitle"), MessageBoxButtons.YesNo, MessageBoxIcon.Warning)
                 If answer <> DialogResult.Yes Then Return
             End If
 
@@ -518,8 +663,8 @@ Namespace RedScope.Forms
             _progressBar.Minimum = 0
             _progressBar.Maximum = Math.Max(1, addresses.Count)
             _progressBar.Value = 0
-            _statusLabel.Text = "Preparando " & addresses.Count.ToString("N0") & " direcciones..."
-            _countersLabel.Text = "0 activos · 0 sin respuesta"
+            SetStatus("status.preparing", addresses.Count.ToString("N0"))
+            SetCounters("counter.zero")
             UpdateCommandState(True)
 
             Try
@@ -540,17 +685,16 @@ Namespace RedScope.Forms
                         _allResults.Values,
                         Function(item As ScanResult) item.IsOnline)
                     Dim unansweredCount As Integer = Math.Max(0, addresses.Count - activeCount - arpTraceCount)
-                    _statusLabel.Text = "Escaneo completado · " & arpTraceCount.ToString("N0") & " rastros ARP"
-                    _countersLabel.Text = activeCount.ToString("N0") & " activos · " &
-                                          arpTraceCount.ToString("N0") & " rastros ARP · " &
-                                          unansweredCount.ToString("N0") & " sin rastro"
+                    SetStatus("status.done", arpTraceCount.ToString("N0"))
+                    SetCounters("counter.done", activeCount.ToString("N0"),
+                                arpTraceCount.ToString("N0"), unansweredCount.ToString("N0"))
                 End If
             Catch ex As OperationCanceledException
-                If Not _closeRequested Then _statusLabel.Text = "Escaneo detenido por el usuario"
+                If Not _closeRequested Then SetStatus("status.cancelled")
             Catch ex As Exception
                 If Not _closeRequested Then
-                    _statusLabel.Text = "Error durante el escaneo"
-                    MessageBox.Show("No se pudo completar el escaneo:" & Environment.NewLine & ex.Message,
+                    SetStatus("status.error")
+                    MessageBox.Show(Lang.T("msg.scanFailed", ex.Message),
                                     "RedScope", MessageBoxButtons.OK, MessageBoxIcon.Error)
                 End If
             Finally
@@ -735,7 +879,7 @@ Namespace RedScope.Forms
             row("Latencia") = If(result.LatencyMs.HasValue, result.LatencyMs.Value.ToString() & " ms", "—")
             row("Puertos") = FormatOpenPorts(result.OpenPorts)
             If result.IsHistorical AndAlso String.Equals(result.HistorySource, "Caché ARP", StringComparison.OrdinalIgnoreCase) Then
-                row("Última evidencia") = "Caché ARP actual"
+                row("Última evidencia") = Lang.T("status.arpCurrent")
             Else
                 row("Última evidencia") = If(result.LastSeen.HasValue,
                                                result.LastSeen.Value.ToString("dd/MM/yyyy HH:mm"),
@@ -757,11 +901,11 @@ Namespace RedScope.Forms
             If progress.Completed < _progressBar.Value Then Return
             _progressBar.Maximum = Math.Max(1, progress.Total)
             _progressBar.Value = Math.Max(_progressBar.Minimum, Math.Min(_progressBar.Maximum, progress.Completed))
-            _countersLabel.Text = progress.Online.ToString("N0") & " activos · " &
-                                  progress.Offline.ToString("N0") & " sin respuesta"
+            SetCounters("counter.progress", progress.Online.ToString("N0"),
+                        progress.Offline.ToString("N0"))
             If Not _scanPaused Then
-                _statusLabel.Text = "Explorando " & progress.CurrentAddress & "  ·  " &
-                                    progress.Completed.ToString("N0") & "/" & progress.Total.ToString("N0")
+                SetStatus("status.scanning", progress.CurrentAddress,
+                          progress.Completed.ToString("N0"), progress.Total.ToString("N0"))
             End If
         End Sub
 
@@ -774,14 +918,14 @@ Namespace RedScope.Forms
             _scanPaused = Not _scanPaused
             If _scanPaused Then
                 _pauseGate.Reset()
-                _pauseButton.Text = "Reanudar"
+                _pauseButton.Text = Lang.T("main.resume")
                 _pauseButton.BackColor = Color.FromArgb(45, 138, 196)
-                _statusLabel.Text = "Escaneo pausado"
+                SetStatus("status.paused")
             Else
                 _pauseGate.Set()
-                _pauseButton.Text = "Pausar"
+                _pauseButton.Text = Lang.T("main.pause")
                 _pauseButton.BackColor = Amber
-                _statusLabel.Text = "Reanudando escaneo..."
+                SetStatus("status.resuming")
             End If
         End Sub
 
@@ -790,7 +934,7 @@ Namespace RedScope.Forms
         ''' </summary>
         Private Sub StopScan(sender As Object, e As EventArgs)
             If Not _scanRunning OrElse _scanCancellation Is Nothing Then Return
-            _statusLabel.Text = "Deteniendo..."
+            SetStatus("status.stopping")
             _pauseGate.Set()
             _scanCancellation.Cancel()
             _stopButton.Enabled = False
@@ -805,7 +949,7 @@ Namespace RedScope.Forms
             _stopButton.Enabled = scanning
             _exportButton.Enabled = _table.Rows.Count > 0 OrElse Not scanning
             If Not scanning Then
-                _pauseButton.Text = "Pausar"
+                _pauseButton.Text = Lang.T("main.pause")
                 _pauseButton.BackColor = Amber
             End If
         End Sub
@@ -843,8 +987,9 @@ Namespace RedScope.Forms
         End Sub
 
         Private Sub UpdatePortSummary()
-            _portSummaryLabel.Text = "Puertos: " & _settings.Ports.Count.ToString() &
-                                     If(_settings.Ports.Count = 0, " (sólo ping)", "  ·  " & PortProfiles.ToCsv(_settings.Ports))
+            Dim tail As String = If(_settings.Ports.Count = 0, Lang.T("main.pingOnly"),
+                                    "  ·  " & PortProfiles.ToCsv(_settings.Ports))
+            _portSummaryLabel.Text = Lang.T("main.portSummary", _settings.Ports.Count, tail)
             _portSummaryLabel.MaximumSize = New Size(250, 20)
             _portSummaryLabel.AutoEllipsis = True
         End Sub
@@ -852,8 +997,8 @@ Namespace RedScope.Forms
         Private Sub SetLocalRange(sender As Object, e As EventArgs)
             Dim networks As List(Of LocalNetworkInfo) = NativeNetwork.GetLocalNetworks()
             If networks.Count = 0 Then
-                MessageBox.Show("Windows no ha proporcionado ninguna dirección IPv4 configurada.",
-                                "Redes locales", MessageBoxButtons.OK, MessageBoxIcon.Information)
+                MessageBox.Show(Lang.T("msg.noIpv4"),
+                                Lang.T("msg.localNetworks"), MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
 
@@ -911,30 +1056,33 @@ Namespace RedScope.Forms
         Private Sub FormatGridCell(sender As Object, e As DataGridViewCellFormattingEventArgs)
             If e.RowIndex < 0 Then Return
             Dim row As DataGridViewRow = _grid.Rows(e.RowIndex)
-            Dim state As String = Convert.ToString(row.Cells("Estado").Value,
-                                                    Globalization.CultureInfo.CurrentCulture)
-            Dim isHistorical As Boolean = state.StartsWith("Histórico", StringComparison.OrdinalIgnoreCase) OrElse
-                                          state.StartsWith("Rastro ARP", StringComparison.OrdinalIgnoreCase)
+            ' La etiqueta se usa únicamente para pintar el icono, nunca para
+            ' decidir el estado real (que procede del ScanResult).
+            Dim displayText As String = Convert.ToString(e.Value, Globalization.CultureInfo.CurrentCulture)
+            Dim address As String = Convert.ToString(row.Cells("IP").Value,
+                                                       Globalization.CultureInfo.InvariantCulture)
+            Dim selectedResult As ScanResult = Nothing
+            _allResults.TryGetValue(address, selectedResult)
+            Dim isHistorical As Boolean = (selectedResult IsNot Nothing AndAlso selectedResult.IsHistorical)
             If isHistorical Then
                 If Not row.Selected Then
                     e.CellStyle.BackColor = Color.FromArgb(232, 235, 239)
                     e.CellStyle.ForeColor = Color.FromArgb(112, 120, 132)
                 End If
                 If _grid.Columns(e.ColumnIndex).Name = "Estado" Then
-                    e.Value = "◌  " & state
+                    e.Value = "◌  " & displayText
                     e.CellStyle.Font = _boldStatusFont
                 End If
                 Return
             End If
 
             If _grid.Columns(e.ColumnIndex).Name <> "Estado" Then Return
-            Dim value As String = Convert.ToString(e.Value, Globalization.CultureInfo.CurrentCulture)
-            If value.StartsWith("Activo", StringComparison.OrdinalIgnoreCase) Then
-                e.Value = "●  " & value
+            If selectedResult IsNot Nothing AndAlso selectedResult.IsOnline Then
+                e.Value = "●  " & displayText
                 If Not _grid.Rows(e.RowIndex).Selected Then e.CellStyle.ForeColor = Green
                 e.CellStyle.Font = _boldStatusFont
             Else
-                e.Value = "○  " & value
+                e.Value = "○  " & displayText
                 If Not _grid.Rows(e.RowIndex).Selected Then e.CellStyle.ForeColor = Color.FromArgb(143, 153, 166)
             End If
         End Sub
@@ -1049,8 +1197,8 @@ Namespace RedScope.Forms
                 }
                 Process.Start(info)
             Catch ex As Exception
-                MessageBox.Show("Windows no pudo abrir el recurso:" & Environment.NewLine & ex.Message,
-                                "Abrir recurso", MessageBoxButtons.OK, MessageBoxIcon.Warning)
+                MessageBox.Show(Lang.T("msg.openFailed", ex.Message),
+                                Lang.T("msg.openTitle"), MessageBoxButtons.OK, MessageBoxIcon.Warning)
             End Try
         End Sub
 
@@ -1059,14 +1207,14 @@ Namespace RedScope.Forms
         ''' </summary>
         Private Sub ExportCsv(sender As Object, e As EventArgs)
             If _grid.Rows.Count = 0 Then
-                MessageBox.Show("No hay resultados visibles para exportar.", "Exportar CSV",
+                MessageBox.Show(Lang.T("msg.noCsv"), Lang.T("msg.csvTitle"),
                                 MessageBoxButtons.OK, MessageBoxIcon.Information)
                 Return
             End If
 
             Using dialog As New SaveFileDialog With {
-                .Title = "Exportar resultados",
-                .Filter = "Archivo CSV (*.csv)|*.csv",
+                .Title = Lang.T("msg.csvDlg"),
+                .Filter = Lang.T("msg.csvFilter"),
                 .FileName = "RedScope_" & DateTime.Now.ToString("yyyyMMdd_HHmmss") & ".csv",
                 .AddExtension = True,
                 .DefaultExt = "csv"
@@ -1076,22 +1224,64 @@ Namespace RedScope.Forms
                     Using writer As New StreamWriter(dialog.FileName, False, New UTF8Encoding(True))
                         Dim exportColumns As DataGridViewColumn() = _grid.Columns.Cast(Of DataGridViewColumn)().
                             Where(Function(column) column.Visible).OrderBy(Function(column) column.DisplayIndex).ToArray()
-                        writer.WriteLine(String.Join(";", exportColumns.Select(Function(column) CsvValue(column.HeaderText))))
+                        writer.WriteLine(String.Join(";", exportColumns.Select(Function(column) CsvValue(ExportColumnHeader(column.Name)))))
 
                         For Each row As DataGridViewRow In _grid.Rows
                             If row.IsNewRow Then Continue For
                             writer.WriteLine(String.Join(";", exportColumns.Select(
-                                Function(column) CsvValue(Convert.ToString(row.Cells(column.Name).Value,
-                                                                          Globalization.CultureInfo.CurrentCulture)))))
+                                Function(column) CsvValue(ExportCellValue(row, column)))))
                         Next
                     End Using
-                    _statusLabel.Text = "CSV exportado: " & Path.GetFileName(dialog.FileName)
+                    SetStatus("status.csv", Path.GetFileName(dialog.FileName))
                 Catch ex As Exception
-                    MessageBox.Show("No se pudo crear el CSV:" & Environment.NewLine & ex.Message,
-                                    "Exportar CSV", MessageBoxButtons.OK, MessageBoxIcon.Error)
+                    MessageBox.Show(Lang.T("msg.csvFailed", ex.Message),
+                                    Lang.T("msg.csvTitle"), MessageBoxButtons.OK, MessageBoxIcon.Error)
                 End Try
             End Using
         End Sub
+
+        ''' <summary>
+        ''' Exporta los valores con la semántica de la 2.1.0.3 aunque la interfaz
+        ''' se haya traducido. Los comentarios y datos DNS no se modifican.
+        ''' </summary>
+        Private Function ExportCellValue(row As DataGridViewRow, column As DataGridViewColumn) As String
+            Dim ip As String = Convert.ToString(row.Cells("IP").Value,
+                                                 Globalization.CultureInfo.InvariantCulture)
+            Dim result As ScanResult = Nothing
+            If _allResults.TryGetValue(ip, result) Then
+                If column.Name = "Estado" Then
+                    If result.IsHistorical Then
+                        Return If(String.Equals(result.HistorySource, "Caché ARP", StringComparison.OrdinalIgnoreCase),
+                                  "Rastro ARP", "Histórico")
+                    End If
+                    If result.PingSucceeded Then Return "Activo"
+                    If result.OpenPorts.Count > 0 Then Return "Activo (TCP)"
+                    Return "Sin respuesta"
+                End If
+                If column.Name = "Última evidencia" AndAlso result.IsHistorical AndAlso
+                   String.Equals(result.HistorySource, "Caché ARP", StringComparison.OrdinalIgnoreCase) Then
+                    Return "Caché ARP actual"
+                End If
+                If column.Name = "Puertos" Then
+                    Return String.Join(" · ", result.OpenPorts.Select(
+                        Function(port) port.ToString() & " " & PortProfiles.ServiceNameInvariant(port)))
+                End If
+            End If
+            Return Convert.ToString(row.Cells(column.Name).Value,
+                                    Globalization.CultureInfo.CurrentCulture)
+        End Function
+
+        ''' <summary>
+        ''' Mantiene el contrato de columnas CSV de la 2.1.0.3 en español
+        ''' para no romper integraciones existentes al cambiar el idioma visual.
+        ''' </summary>
+        Private Shared Function ExportColumnHeader(internalName As String) As String
+            Select Case internalName
+                Case "MAC" : Return "Dirección MAC"
+                Case "Puertos" : Return "Puertos abiertos"
+                Case Else : Return internalName
+            End Select
+        End Function
 
         ''' <summary>
         ''' CSV pensado para abrirse en hojas de cálculo. Saltos y tabulaciones se
@@ -1149,7 +1339,7 @@ Namespace RedScope.Forms
             If _scanRunning Then
                 e.Cancel = True
                 _closeRequested = True
-                _statusLabel.Text = "Finalizando sondas antes de cerrar..."
+                SetStatus("status.closing")
                 _startButton.Enabled = False
                 _pauseButton.Enabled = False
                 _stopButton.Enabled = False

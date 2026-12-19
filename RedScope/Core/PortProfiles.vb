@@ -23,7 +23,7 @@ Namespace RedScope.Core
         Public ReadOnly Property GroupName As String
 
         Public Overrides Function ToString() As String
-            Return Port.ToString(CultureInfo.InvariantCulture).PadLeft(5) & "  " & ServiceName
+            Return Port.ToString(CultureInfo.InvariantCulture).PadLeft(5) & "  " & Lang.ServiceLabel(Port, ServiceName)
         End Function
     End Class
 
@@ -121,27 +121,27 @@ Namespace RedScope.Core
                     If Not Integer.TryParse(part.Substring(0, dashIndex), NumberStyles.None, CultureInfo.InvariantCulture, firstPort) OrElse
                        Not Integer.TryParse(part.Substring(dashIndex + 1), NumberStyles.None, CultureInfo.InvariantCulture, lastPort) OrElse
                        firstPort < 1 OrElse lastPort > 65535 OrElse lastPort < firstPort Then
-                        errorMessage = "Rango de puertos no válido: " & part
+                        errorMessage = Lang.T("ports.badRange", part)
                         Return False
                     End If
 
                     For port As Integer = firstPort To lastPort
                         uniquePorts.Add(port)
                         If uniquePorts.Count > maximumPorts Then
-                            errorMessage = "Se permiten como máximo " & maximumPorts.ToString(CultureInfo.CurrentCulture) & " puertos por barrido."
+                            errorMessage = Lang.T("ports.tooMany", maximumPorts)
                             Return False
                         End If
                     Next
                 Else
                     Dim port As Integer
                     If Not Integer.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, port) OrElse port < 1 OrElse port > 65535 Then
-                        errorMessage = "Puerto no válido: " & part
+                        errorMessage = Lang.T("ports.badPort", part)
                         Return False
                     End If
                     uniquePorts.Add(port)
                     ' Los puertos sueltos cuentan también para el máximo, no sólo los rangos.
                     If uniquePorts.Count > maximumPorts Then
-                        errorMessage = "Se permiten como máximo " & maximumPorts.ToString(CultureInfo.CurrentCulture) & " puertos por barrido."
+                        errorMessage = Lang.T("ports.tooMany", maximumPorts)
                         Return False
                     End If
                 End If
@@ -157,7 +157,16 @@ Namespace RedScope.Core
         Public Shared Function ServiceName(port As Integer) As String
             Dim definition As PortDefinition = _catalog.FirstOrDefault(Function(item) item.Port = port)
             If definition Is Nothing Then Return "TCP"
-            Return definition.ServiceName
+            Return Lang.ServiceLabel(port, definition.ServiceName)
+        End Function
+
+        ''' <summary>
+        ''' Nombre histórico del servicio para exportaciones CSV compatibles.
+        ''' La presentación en pantalla utiliza ServiceName, que sí se traduce.
+        ''' </summary>
+        Public Shared Function ServiceNameInvariant(port As Integer) As String
+            Dim definition As PortDefinition = _catalog.FirstOrDefault(Function(item) item.Port = port)
+            Return If(definition Is Nothing, "TCP", definition.ServiceName)
         End Function
 
         Public Shared Function ToCsv(ports As IEnumerable(Of Integer)) As String

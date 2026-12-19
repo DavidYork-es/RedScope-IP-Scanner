@@ -1,4 +1,4 @@
-Option Strict On
+﻿Option Strict On
 Option Explicit On
 
 Imports System
@@ -29,7 +29,7 @@ Namespace RedScope.Forms
         Public Property SelectedNetwork As LocalNetworkInfo
 
         Private Sub InitializeInterface()
-            Text = "Seleccionar red local"
+            Text = Lang.T("net.window")
             StartPosition = FormStartPosition.CenterParent
             FormBorderStyle = FormBorderStyle.Sizable
             MinimizeBox = False
@@ -73,16 +73,18 @@ Namespace RedScope.Forms
             }
             AppIconHelper.AssignTo(iconPicture, 48)
             Dim title As New Label With {
-                .Text = "REDES IPv4 DETECTADAS",
+                .Text = Lang.T("net.title"),
                 .Font = New Font("Segoe UI Semibold", 15.0F),
                 .ForeColor = Color.White,
                 .AutoSize = True,
                 .Location = New Point(80, 13)
             }
             Dim subtitle As New Label With {
-                .Text = "Se muestran todas las IPv4 configuradas. Selecciona un único rango para explorar.",
+                .Text = Lang.T("net.subtitle"),
+                .AutoEllipsis = True,
+                .AutoSize = False,
+                .Size = New Size(753, 30),
                 .ForeColor = Color.FromArgb(180, 201, 226),
-                .AutoSize = True,
                 .Location = New Point(82, 43)
             }
             header.Controls.Add(iconPicture)
@@ -111,12 +113,12 @@ Namespace RedScope.Forms
             _grid.DefaultCellStyle.SelectionBackColor = Color.FromArgb(211, 229, 248)
             _grid.DefaultCellStyle.SelectionForeColor = Color.FromArgb(21, 40, 62)
             _grid.AlternatingRowsDefaultCellStyle.BackColor = Color.FromArgb(248, 250, 253)
-            _grid.Columns.Add(CreateColumn("Estado", 85))
-            _grid.Columns.Add(CreateColumn("Adaptador", 130))
-            _grid.Columns.Add(CreateColumn("Dirección IPv4", 115))
-            _grid.Columns.Add(CreateColumn("Máscara", 115))
-            _grid.Columns.Add(CreateColumn("Puerta de enlace", 115))
-            Dim rangeColumn As DataGridViewTextBoxColumn = CreateColumn("Rango propuesto", 220)
+            _grid.Columns.Add(CreateColumn(Lang.T("main.col.state"), 85))
+            _grid.Columns.Add(CreateColumn(Lang.T("net.adapter"), 130))
+            _grid.Columns.Add(CreateColumn(Lang.T("net.address"), 115))
+            _grid.Columns.Add(CreateColumn(Lang.T("net.mask"), 115))
+            _grid.Columns.Add(CreateColumn(Lang.T("net.gateway"), 115))
+            Dim rangeColumn As DataGridViewTextBoxColumn = CreateColumn(Lang.T("net.suggest"), 220)
             rangeColumn.AutoSizeMode = DataGridViewAutoSizeColumnMode.Fill
             _grid.Columns.Add(rangeColumn)
 
@@ -130,7 +132,7 @@ Namespace RedScope.Forms
                 .BackColor = Color.White,
                 .Padding = New Padding(14)
             }
-            _detailsLabel.Text = "Selecciona una dirección IPv4."
+            _detailsLabel.Text = Lang.T("net.select")
             _detailsLabel.AutoEllipsis = True
             _detailsLabel.ForeColor = Color.FromArgb(66, 81, 101)
             _detailsLabel.Location = New Point(16, 12)
@@ -139,7 +141,7 @@ Namespace RedScope.Forms
             footer.Controls.Add(_detailsLabel)
 
             Dim cancelButton As New Button With {
-                .Text = "Cancelar",
+                .Text = Lang.T("action.cancel"),
                 .DialogResult = DialogResult.Cancel,
                 .FlatStyle = FlatStyle.Flat,
                 .BackColor = Color.FromArgb(226, 232, 240),
@@ -149,7 +151,7 @@ Namespace RedScope.Forms
                 .Location = New Point(628, 20)
             }
             cancelButton.FlatAppearance.BorderSize = 0
-            _useButton.Text = "Usar este rango"
+            _useButton.Text = Lang.T("net.use")
             _useButton.FlatStyle = FlatStyle.Flat
             _useButton.BackColor = Color.FromArgb(28, 151, 103)
             _useButton.ForeColor = Color.White
@@ -190,7 +192,7 @@ Namespace RedScope.Forms
         ''' </summary>
         Private Sub LoadNetworks(networks As IList(Of LocalNetworkInfo))
             For Each network As LocalNetworkInfo In networks
-                Dim index As Integer = _grid.Rows.Add(network.AdapterStatus,
+                Dim index As Integer = _grid.Rows.Add(DisplayAdapterStatus(network.AdapterStatus),
                                                       network.AdapterName,
                                                       network.Address.ToString(),
                                                       network.Mask.ToString(),
@@ -208,13 +210,42 @@ Namespace RedScope.Forms
             SelectedNetwork = GetCurrentNetwork()
             _useButton.Enabled = SelectedNetwork IsNot Nothing
             If SelectedNetwork Is Nothing Then
-                _detailsLabel.Text = "Selecciona una dirección IPv4."
+                _detailsLabel.Text = Lang.T("net.select")
             Else
                 _detailsLabel.Text = SelectedNetwork.AdapterDescription & Environment.NewLine &
-                                     "Tipo: " & SelectedNetwork.AdapterType & "  ·  Estado: " & SelectedNetwork.AdapterStatus &
-                                     "  ·  Origen: " & SelectedNetwork.DetectionSource & "  ·  Rango: " & SelectedNetwork.SuggestedRange
+                                     Lang.T("net.details", SelectedNetwork.AdapterType,
+                                            DisplayAdapterStatus(SelectedNetwork.AdapterStatus),
+                                            DisplayDetectionSource(SelectedNetwork.DetectionSource),
+                                            SelectedNetwork.SuggestedRange)
             End If
         End Sub
+
+        ''' <summary>
+        ''' Traducir el estado del adaptador no altera el código que Windows devuelve
+        ''' ni la selección del rango, cuya lógica permanece independiente.
+        ''' </summary>
+        Private Shared Function DisplayAdapterStatus(code As String) As String
+            Select Case code
+                Case "Up" : Return Lang.T("status.online")
+                Case "Down" : Return Lang.T("status.offline")
+                Case "Unknown", "Desconocido" : Return Lang.T("net.unknown")
+                Case "Configurada" : Return Lang.T("net.configured")
+                Case Else : Return code
+            End Select
+        End Function
+
+        ''' <summary>
+        ''' Proyecta al usuario los códigos de origen sin traducir los datos
+        ''' internos ni la fuente de configuración de red de Windows.
+        ''' </summary>
+        Private Shared Function DisplayDetectionSource(code As String) As String
+            Select Case code
+                Case "Interfaz de red" : Return Lang.T("net.source.interface")
+                Case "Configuración de Windows (WMI)" : Return Lang.T("net.source.wmi")
+                Case "Configuración IPv4 de Windows" : Return Lang.T("net.source.windows")
+                Case Else : Return code
+            End Select
+        End Function
 
         Private Function GetCurrentNetwork() As LocalNetworkInfo
             If _grid.CurrentRow Is Nothing Then Return Nothing

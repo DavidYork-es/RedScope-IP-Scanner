@@ -1,6 +1,6 @@
-@echo off
+﻿@echo off
 setlocal
-title Compilar RedScope 2.1.0.3
+title Compilar RedScope 2.2.0.1
 cd /d "%~dp0"
 
 set "RS_MSBUILD="
