@@ -1,4 +1,9 @@
 RedScope IP Scanner — website
+[1.2.0] - 27/12/2026
+- Four author-supplied, locally hosted screenshots with responsive thumbnails and accessible enlargement.
+- Localized VirusTotal FAQ generated from the current release report.
+- Removed the public SourceForge-only download statistics link; retained official mirror and review links.
+
 [1.1.0] - 27/12/2026
 - Release-specific VirusTotal report: RedScope.exe, 0/70 detections observed on 27/12/2026; separate EXE and ZIP hashes.
 - Community links to GitHub stars, SourceForge ratings and download statistics for all seven languages.

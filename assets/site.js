@@ -16,27 +16,32 @@
       }
     });
   }
-  // Request the public screenshot only after an explicit visitor action.
-  // This avoids silently making requests to a third-party host.
-  const button = document.getElementById("load-screen");
-  const stage = document.getElementById("screen-stage");
-  if (button && stage) {
-    button.hidden = false;
-    button.addEventListener("click", () => {
-      const screenshot = new Image();
-      screenshot.alt = button.dataset.alt;
-      screenshot.referrerPolicy = "no-referrer";
-      screenshot.decoding = "async";
-      button.disabled = true;
-      screenshot.addEventListener("load", () => {
-        stage.replaceChildren(screenshot);
-        button.remove();
-      }, {once: true});
-      screenshot.addEventListener("error", () => {
-        button.disabled = false;
-      }, {once: true});
-      screenshot.src = button.dataset.src;
+  // Enlarge same-origin screenshots without leaving the page. A native
+  // dialog traps focus, supports Escape, and returns focus to the opener.
+  const dialog = document.getElementById("screen-dialog");
+  if (dialog && typeof dialog.showModal === "function") {
+    const body = dialog.querySelector(".screen-dialog-body");
+    const caption = document.getElementById("screen-dialog-caption");
+    const close = dialog.querySelector(".screen-close");
+    document.querySelectorAll(".screen-open").forEach(button => {
+      button.disabled = false;
+      button.addEventListener("click", () => {
+        const original = button.querySelector("img");
+        const enlarged = new Image();
+        enlarged.src = original.getAttribute("src");
+        enlarged.alt = original.alt;
+        caption.textContent = original.alt;
+        body.replaceChildren(enlarged);
+        dialog.showModal();
+        close.focus();
+      });
     });
+    close.addEventListener("click", () => dialog.close());
+    // Backdrop clicks dismiss; clicks on the enlarged image do not.
+    dialog.addEventListener("click", event => {
+      if (event.target === dialog) dialog.close();
+    });
+    dialog.addEventListener("close", () => body.replaceChildren());
   }
   // Close the native language popover when Escape is pressed.
   const picker = document.querySelector(".locale-picker");

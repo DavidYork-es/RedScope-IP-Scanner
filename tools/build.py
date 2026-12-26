@@ -11,9 +11,14 @@ ROOT = Path(__file__).resolve().parents[1]
 BASE = "https://davidyork-es.github.io/RedScope-IP-Scanner/"
 REPO = "https://github.com/DavidYork-es/RedScope-IP-Scanner"
 SF = "https://sourceforge.net/projects/redscopeipscanner/"
-# This is a real, published screenshot of an earlier edition. Other public
-# images were deliberately not reused; only the port settings are illustrated.
-SCREEN = "https://a.fsdn.com/con/app/proj/redscopeipscanner/screenshots/redscope4-56c57d60.png/max/max/1"
+# Original author-supplied screenshots are local WebP assets. Dimensions
+# reserve space before loading; captions describe the actual views.
+SCREENS = (
+    ("scan-results.webp", 1179, 731),
+    ("local-networks.webp", 1016, 597),
+    ("port-settings.webp", 695, 604),
+    ("public-ip.webp", 514, 355),
+)
 LOCALES = json.loads((ROOT / "data/locales.json").read_text(encoding="utf-8"))
 MANIFEST = json.loads((ROOT / "data/releases.json").read_text(encoding="utf-8"))
 RELEASES = MANIFEST["releases"]
@@ -83,8 +88,7 @@ def head(code, t, prefix):
         "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD", "url": url(code) + "#download"}
     }
     alternates = "\n".join(f'<link rel="alternate" hreflang="{c}" href="{url(c)}">' for c in CODES)
-    # No external scripts, fonts or tracking. A visitor can explicitly load the
-    # one public SourceForge screenshot; the website otherwise makes local requests.
+    # No external scripts, fonts, screenshots or tracking.
     return f'''<!doctype html>
 <html lang="{code}">
 <head>
@@ -158,6 +162,17 @@ def page(code):
           <p>{e(t["vtNote"])}</p><a href="{e(vt["url"])}" target="_blank" rel="noopener noreferrer">{e(t["vtReport"])} ↗</a>
         </div>"""
 
+    # The FAQ uses the same verified report as the download card; no stale
+    # numbers are shown for releases that lack their own report.
+    if vt:
+        faq += f'<details><summary>{e(t["vtQuestion"])}</summary><p>{e(t["vtAnswer"].format(score=result, date=vt["observed"]))} <a href="{e(vt["url"])}" target="_blank" rel="noopener noreferrer">{e(t["vtReport"])} ↗</a></p></details>'
+    # Keep gallery images visible without JavaScript; enhancement converts
+    # each local image into an accessible modal opener.
+    gallery = "".join(
+        f'<figure class="screen-tile"><button type="button" class="screen-open" aria-label="{e(t["screenEnlarge"])}: {e(caption)}" disabled><img src="{prefix}assets/screenshots/{name}" alt="{e(caption)}" width="{width}" height="{height}" loading="lazy" decoding="async"></button><figcaption>{e(caption)}</figcaption></figure>'
+        for (name,width,height),caption in zip(SCREENS,t["screenCaptions"])
+    )
+
     return head(code,t,prefix) + f'''
 <body>
 <a class="skip" href="#main">{e(t["skip"])}</a>
@@ -189,9 +204,13 @@ def page(code):
 <section class="section wrap" id="features">
   <h2>{e(t["featuresTitle"])}</h2><div class="feature-grid">{features}</div>
 </section>
-<section class="section screenshot-section" id="screenshots"><div class="wrap screenshot-grid">
-  <div><h2>{e(t["screensTitle"])}</h2><p>{e(t["screensText"])}</p><p class="muted small">{e(t["screenPrivacy"])}</p><div class="actions"><button type="button" class="button dark" id="load-screen" hidden data-src="{e(SCREEN)}" data-alt="{e(t["screenAlt"])}">{e(t["screenButton"])}</button><a class="text-link" href="{e(SCREEN)}" rel="noreferrer">{e(t["screenLink"])} ↗</a></div></div>
-  <div class="screenshot-stage" id="screen-stage"><div class="screen-placeholder"><img src="{prefix}assets/logo.svg" width="72" height="72" alt=""><span>{e(t["screenAlt"])}</span></div></div>
+<section class="section screenshot-section" id="screenshots"><div class="wrap">
+  <h2>{e(t["screensTitle"])}</h2><p>{e(t["screensText"])}</p>
+  <div class="screen-gallery">{gallery}</div>
+  <dialog class="screen-dialog" id="screen-dialog" aria-label="{e(t["screensTitle"])}">
+    <div class="screen-dialog-bar"><span id="screen-dialog-caption"></span><button type="button" class="screen-close" aria-label="{e(t["screenClose"])}">×</button></div>
+    <div class="screen-dialog-body"></div>
+  </dialog>
 </div></section>
 <section class="section wrap" id="download"><div class="download-grid">
   <article class="download-card"><h2>{e(t["downloadTitle"])}</h2><p>{e(t["downloadIntro"])}</p><div class="release-meta"><span class="release-number">v{e(r["version"])}</span><span class="release-state">{e(t["current"])}</span></div><p class="file-info">{e(t["package"])} · {amount(code,r["bytes"])} kB · <time datetime="{e(r["date"])}">{e(r["date"])}</time></p>
@@ -200,7 +219,7 @@ def page(code):
   <div class="link-row"><a href="{e(chk_url)}">{e(t["checksumFile"])}</a><a href="{e(release_url(r))}">{e(t["releaseNotes"])}</a></div>{vt_card}</article>
   <aside class="history-card"><h2>{e(t["history"])}</h2><ul class="history-list">{history}</ul><a href="{REPO}/releases">GitHub Releases ↗</a></aside>
 </div>
-<aside class="community-card" id="community"><div><h2>{e(t["communityTitle"])}</h2><p>{e(t["communityText"])}</p></div><div class="community-actions"><a class="button star-button" href="{REPO}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☆</span> {e(t["star"])} ↗</a><a class="button secondary" href="{SF}reviews/" target="_blank" rel="noopener noreferrer">{e(t["review"])} ↗</a><a class="text-link" href="{SF}files/stats/timeline" target="_blank" rel="noopener noreferrer">{e(t["statsLink"])} ↗</a></div></aside>
+<aside class="community-card" id="community"><div><h2>{e(t["communityTitle"])}</h2><p>{e(t["communityText"])}</p></div><div class="community-actions"><a class="button star-button" href="{REPO}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☆</span> {e(t["star"])} ↗</a><a class="button secondary" href="{SF}reviews/" target="_blank" rel="noopener noreferrer">{e(t["review"])} ↗</a></div></aside>
 </section>
 <section class="section docs-section" id="documentation"><div class="wrap"><h2>{e(t["docsTitle"])}</h2><ol class="steps">{steps}</ol><a class="text-link" href="{e(docs)}">{e(t["docsLink"])} ↗</a><div class="note"><h3>{e(t["limitsTitle"])}</h3><p>{e(t["limits"])}</p></div></div></section>
 <section class="section wrap" id="privacy"><h2>{e(t["trustTitle"])}</h2><div class="trust-grid"><article class="trust"><h3>{e(t["privacyTitle"])}</h3><p>{e(t["privacy"])}</p></article><article class="trust"><h3>{e(t["securityTitle"])}</h3><p>{e(t["security"])}</p><p class="small">{e(t["verify"])}</p><pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath "{e(r["zip"])}"</code></pre></article></div></section>

@@ -56,11 +56,7 @@
       "integrated languages"
     ],
     "screensTitle": "See the application",
-    "screensText": "Real screenshot of the port and performance settings, from an earlier RedScope edition. The current version adds a seven-language interface.",
-    "screenButton": "Load screenshot from SourceForge",
-    "screenLink": "Open original screenshot",
-    "screenAlt": "RedScope port and performance configuration window (earlier edition)",
-    "screenPrivacy": "The image is hosted by SourceForge; it is loaded only if you request it.",
+    "screensText": "Real RedScope screenshots from an earlier edition. Select a thumbnail to enlarge it.",
     "downloadTitle": "Download RedScope",
     "downloadIntro": "Get the official portable package, extract it and run RedScope.exe. You do not need an installer or an account.",
     "package": "Portable ZIP",
@@ -144,7 +140,16 @@
     "communityText": "If you find RedScope useful, share an honest review or star the project. Ratings are recorded on the official platforms, which open in a new tab.",
     "star": "Star on GitHub",
     "review": "Rate on SourceForge",
-    "statsLink": "Download statistics"
+    "screenCaptions": [
+      "Network scan results",
+      "Detected local IPv4 networks",
+      "Ports and performance",
+      "Public IP lookup"
+    ],
+    "screenEnlarge": "Enlarge screenshot",
+    "screenClose": "Close screenshot",
+    "vtQuestion": "Does RedScope have viruses?",
+    "vtAnswer": "The VirusTotal report for RedScope.exe showed {score} detections, as observed on {date}. This result is specific to the analyzed file and is not an absolute guarantee of safety."
   },
   "es": {
     "language": "Español",
@@ -203,11 +208,7 @@
       "idiomas integrados"
     ],
     "screensTitle": "Así es la aplicación",
-    "screensText": "Captura real de la configuración de puertos y rendimiento, de una edición anterior. La versión actual añade una interfaz en siete idiomas.",
-    "screenButton": "Cargar captura desde SourceForge",
-    "screenLink": "Abrir captura original",
-    "screenAlt": "Ventana de puertos y rendimiento de RedScope (edición anterior)",
-    "screenPrivacy": "La imagen está alojada en SourceForge y solo se carga si lo solicitas.",
+    "screensText": "Capturas reales de RedScope de una edición anterior. Pulsa una miniatura para ampliarla.",
     "downloadTitle": "Descarga RedScope",
     "downloadIntro": "Obtén el paquete portable oficial, descomprímelo y ejecuta RedScope.exe. No necesitas instalador ni cuenta.",
     "package": "ZIP portable",
@@ -291,7 +292,16 @@
     "communityText": "Si RedScope te resulta útil, deja una valoración sincera o da una estrella al proyecto. Las valoraciones se registran en las plataformas oficiales, que se abren en otra pestaña.",
     "star": "Dar una estrella en GitHub",
     "review": "Valorar en SourceForge",
-    "statsLink": "Estadísticas de descargas"
+    "screenCaptions": [
+      "Resultados del escaneo de red",
+      "Redes IPv4 locales detectadas",
+      "Puertos y rendimiento",
+      "Consulta de IP pública"
+    ],
+    "screenEnlarge": "Ampliar captura",
+    "screenClose": "Cerrar captura",
+    "vtQuestion": "¿RedScope tiene virus?",
+    "vtAnswer": "El informe de VirusTotal de RedScope.exe mostró {score} detecciones, según el resultado observado el {date}. Este resultado corresponde al archivo analizado y no constituye una garantía absoluta de seguridad."
   },
   "ca": {
     "language": "Català",
@@ -350,11 +360,7 @@
       "idiomes integrats"
     ],
     "screensTitle": "Així és l'aplicació",
-    "screensText": "Captura real de la configuració de ports i rendiment, d'una edició anterior. La versió actual afegeix una interfície en set idiomes.",
-    "screenButton": "Carrega la captura de SourceForge",
-    "screenLink": "Obre la captura original",
-    "screenAlt": "Finestra de ports i rendiment de RedScope (edició anterior)",
-    "screenPrivacy": "La imatge està allotjada a SourceForge i només es carrega si ho demanes.",
+    "screensText": "Captures reals de RedScope d’una edició anterior. Prem una miniatura per ampliar-la.",
     "downloadTitle": "Descarrega RedScope",
     "downloadIntro": "Obtén el paquet portable oficial, descomprimeix-lo i executa RedScope.exe. No necessites instal·lador ni compte.",
     "package": "ZIP portable",
@@ -438,7 +444,16 @@
     "communityText": "Si RedScope et resulta útil, deixa una valoració sincera o dona una estrella al projecte. Les valoracions es registren a les plataformes oficials, que s'obren en una altra pestanya.",
     "star": "Dona una estrella a GitHub",
     "review": "Valora a SourceForge",
-    "statsLink": "Estadístiques de descàrregues"
+    "screenCaptions": [
+      "Resultats de l’escaneig de xarxa",
+      "Xarxes IPv4 locals detectades",
+      "Ports i rendiment",
+      "Consulta d’IP pública"
+    ],
+    "screenEnlarge": "Amplia la captura",
+    "screenClose": "Tanca la captura",
+    "vtQuestion": "RedScope té virus?",
+    "vtAnswer": "L’informe de VirusTotal de RedScope.exe va mostrar {score} deteccions, segons el resultat observat el {date}. Aquest resultat correspon al fitxer analitzat i no constitueix una garantia absoluta de seguretat."
   },
   "fr": {
     "language": "Français",
@@ -497,11 +512,7 @@
       "langues intégrées"
     ],
     "screensTitle": "Découvrez l'application",
-    "screensText": "Capture réelle des paramètres de ports et de performances, provenant d'une édition antérieure. La version actuelle ajoute une interface en sept langues.",
-    "screenButton": "Charger la capture de SourceForge",
-    "screenLink": "Ouvrir la capture originale",
-    "screenAlt": "Fenêtre de configuration des ports et performances de RedScope (édition antérieure)",
-    "screenPrivacy": "L'image est hébergée par SourceForge et n'est chargée qu'à votre demande.",
+    "screensText": "Captures réelles de RedScope d’une édition antérieure. Sélectionnez une miniature pour l’agrandir.",
     "downloadTitle": "Télécharger RedScope",
     "downloadIntro": "Téléchargez le paquet portable officiel, décompressez-le et lancez RedScope.exe. Aucun installateur ni compte requis.",
     "package": "ZIP portable",
@@ -585,7 +596,16 @@
     "communityText": "Si RedScope vous est utile, laissez un avis sincère ou ajoutez une étoile au projet. Les évaluations sont enregistrées sur les plateformes officielles, ouvertes dans un nouvel onglet.",
     "star": "Ajouter une étoile sur GitHub",
     "review": "Évaluer sur SourceForge",
-    "statsLink": "Statistiques de téléchargement"
+    "screenCaptions": [
+      "Résultats de l’analyse réseau",
+      "Réseaux IPv4 locaux détectés",
+      "Ports et performances",
+      "Consultation de l’IP publique"
+    ],
+    "screenEnlarge": "Agrandir la capture",
+    "screenClose": "Fermer la capture",
+    "vtQuestion": "RedScope contient-il des virus ?",
+    "vtAnswer": "Le rapport VirusTotal de RedScope.exe indiquait {score} détections, selon le résultat constaté le {date}. Ce résultat concerne le fichier analysé et ne constitue pas une garantie absolue de sécurité."
   },
   "de": {
     "language": "Deutsch",
@@ -644,11 +664,7 @@
       "integrierte Sprachen"
     ],
     "screensTitle": "Ein Blick in die Anwendung",
-    "screensText": "Echter Screenshot der Port- und Leistungseinstellungen aus einer früheren RedScope-Version. Die aktuelle Version bietet eine Oberfläche in sieben Sprachen.",
-    "screenButton": "Screenshot von SourceForge laden",
-    "screenLink": "Original-Screenshot öffnen",
-    "screenAlt": "RedScope: Fenster für Ports und Leistung (frühere Version)",
-    "screenPrivacy": "Das Bild liegt bei SourceForge und wird nur auf Anforderung geladen.",
+    "screensText": "Echte Screenshots einer früheren RedScope-Version. Wählen Sie ein Vorschaubild zum Vergrößern.",
     "downloadTitle": "RedScope herunterladen",
     "downloadIntro": "Das offizielle portable Paket herunterladen, entpacken und RedScope.exe starten. Kein Installationsprogramm und kein Konto erforderlich.",
     "package": "Portables ZIP",
@@ -732,7 +748,16 @@
     "communityText": "Wenn RedScope hilfreich ist, geben Sie eine ehrliche Bewertung oder einen Stern ab. Bewertungen werden auf den offiziellen Plattformen erfasst, die in einem neuen Tab geöffnet werden.",
     "star": "Stern auf GitHub vergeben",
     "review": "Auf SourceForge bewerten",
-    "statsLink": "Downloadstatistik"
+    "screenCaptions": [
+      "Ergebnisse des Netzwerkscans",
+      "Erkannte lokale IPv4-Netze",
+      "Ports und Leistung",
+      "Öffentliche IP-Adresse abfragen"
+    ],
+    "screenEnlarge": "Screenshot vergrößern",
+    "screenClose": "Screenshot schließen",
+    "vtQuestion": "Enthält RedScope Viren?",
+    "vtAnswer": "Der VirusTotal-Bericht für RedScope.exe zeigte {score} Erkennungen (Stand: {date}). Das Ergebnis bezieht sich auf die analysierte Datei und ist keine absolute Sicherheitsgarantie."
   },
   "it": {
     "language": "Italiano",
@@ -791,11 +816,7 @@
       "lingue integrate"
     ],
     "screensTitle": "Scopri l'applicazione",
-    "screensText": "Schermata reale delle impostazioni di porte e prestazioni, da una versione precedente di RedScope. La versione attuale aggiunge un'interfaccia in sette lingue.",
-    "screenButton": "Carica la schermata da SourceForge",
-    "screenLink": "Apri la schermata originale",
-    "screenAlt": "Finestra di configurazione porte e prestazioni di RedScope (versione precedente)",
-    "screenPrivacy": "L'immagine è ospitata su SourceForge e viene caricata solo su richiesta.",
+    "screensText": "Schermate reali di una versione precedente di RedScope. Seleziona un’anteprima per ingrandirla.",
     "downloadTitle": "Scarica RedScope",
     "downloadIntro": "Scarica il pacchetto portatile ufficiale, estrailo e avvia RedScope.exe. Non serve un programma di installazione né un account.",
     "package": "ZIP portatile",
@@ -879,7 +900,16 @@
     "communityText": "Se RedScope ti è utile, lascia una recensione sincera o aggiungi una stella al progetto. Le valutazioni sono registrate sulle piattaforme ufficiali, aperte in una nuova scheda.",
     "star": "Aggiungi una stella su GitHub",
     "review": "Valuta su SourceForge",
-    "statsLink": "Statistiche di download"
+    "screenCaptions": [
+      "Risultati della scansione di rete",
+      "Reti IPv4 locali rilevate",
+      "Porte e prestazioni",
+      "Consultazione dell’IP pubblico"
+    ],
+    "screenEnlarge": "Ingrandisci la schermata",
+    "screenClose": "Chiudi la schermata",
+    "vtQuestion": "RedScope contiene virus?",
+    "vtAnswer": "Il rapporto VirusTotal di RedScope.exe mostrava {score} rilevamenti, secondo il risultato osservato il {date}. Il risultato riguarda il file analizzato e non costituisce una garanzia assoluta di sicurezza."
   },
   "pt": {
     "language": "Português",
@@ -938,11 +968,7 @@
       "idiomas integrados"
     ],
     "screensTitle": "Conheça a aplicação",
-    "screensText": "Captura real das definições de portas e desempenho de uma edição anterior do RedScope. A versão atual inclui uma interface em sete idiomas.",
-    "screenButton": "Carregar captura do SourceForge",
-    "screenLink": "Abrir captura original",
-    "screenAlt": "Janela de configuração de portas e desempenho do RedScope (edição anterior)",
-    "screenPrivacy": "A imagem está alojada no SourceForge e só é carregada a pedido.",
+    "screensText": "Capturas reais de uma edição anterior do RedScope. Selecione uma miniatura para a ampliar.",
     "downloadTitle": "Descarregar RedScope",
     "downloadIntro": "Obtenha o pacote portátil oficial, extraia-o e execute RedScope.exe. Não necessita de instalador nem de conta.",
     "package": "ZIP portátil",
@@ -1026,6 +1052,15 @@
     "communityText": "Se o RedScope lhe for útil, deixe uma avaliação sincera ou atribua uma estrela ao projeto. As avaliações são registadas nas plataformas oficiais, abertas num novo separador.",
     "star": "Dar uma estrela no GitHub",
     "review": "Avaliar no SourceForge",
-    "statsLink": "Estatísticas de downloads"
+    "screenCaptions": [
+      "Resultados da análise de rede",
+      "Redes IPv4 locais detetadas",
+      "Portas e desempenho",
+      "Consulta de IP público"
+    ],
+    "screenEnlarge": "Ampliar captura",
+    "screenClose": "Fechar captura",
+    "vtQuestion": "O RedScope tem vírus?",
+    "vtAnswer": "O relatório VirusTotal de RedScope.exe apresentava {score} deteções, segundo o resultado observado em {date}. Este resultado refere-se ao ficheiro analisado e não constitui uma garantia absoluta de segurança."
   }
 }
