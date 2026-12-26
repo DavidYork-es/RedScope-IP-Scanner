@@ -141,6 +141,23 @@ def page(code):
     nav = "".join(f'<a href="#{section}">{e(label)}</a>' for section,label in zip(SECTIONS,t["nav"]))
     mirror = f'<a class="button secondary" href="{e(r["sourceforge"])}">{e(t["mirror"])}</a>' if r.get("sourceforge") else ""
     docs = REPO + ("/blob/main/README.es.md" if code == "es" else "/blob/main/README.md")
+    # VirusTotal evidence belongs to one exact EXE, not the portable ZIP digest.
+    # A future release without a report displays no stale detection count.
+    vt = r.get("virustotal")
+    vt_badge = ""
+    vt_card = ""
+    if vt:
+        assert re.fullmatch("[0-9a-f]{64}", vt["sha256"])
+        assert vt["url"] == "https://www.virustotal.com/gui/file/" + vt["sha256"]
+        result = f'{vt["detections"]}/{vt["engines"]}'
+        vt_badge = f'<a class="vt-hero" href="{e(vt["url"])}" target="_blank" rel="noopener noreferrer">VirusTotal: <strong>{result} {e(t["vtDetections"])}</strong> · {e(vt["observed"])} ↗</a>'
+        vt_card = f"""
+        <div class="vt-card">
+          <div class="vt-summary"><strong class="vt-score">{result}</strong><div><h3>{e(t["vtTitle"])}</h3><span>{e(t["vtDetections"])} · {e(t["vtObserved"])} <time datetime="{e(vt["observed"])}">{e(vt["observed"])}</time></span></div></div>
+          <div class="vt-file">{e(vt["file"])} · {e(t["vtFile"])}<code>{e(vt["sha256"])}</code></div>
+          <p>{e(t["vtNote"])}</p><a href="{e(vt["url"])}" target="_blank" rel="noopener noreferrer">{e(t["vtReport"])} ↗</a>
+        </div>"""
+
     return head(code,t,prefix) + f'''
 <body>
 <a class="skip" href="#main">{e(t["skip"])}</a>
@@ -159,7 +176,7 @@ def page(code):
       <h1>{e(t["title"])}</h1>
       <p class="hero-lead">{e(t["intro"])}</p>
       <div class="actions"><a class="button primary" href="{e(zip_url)}"><span aria-hidden="true">↓</span> {e(t["download"])}</a><a class="button outline-light" href="{REPO}">{e(t["source"])} <span aria-hidden="true">↗</span></a></div>
-      <p class="requirements">{e(t["requirements"])}</p>
+      <p class="requirements">{e(t["requirements"])}</p>{vt_badge}
     </div>
     <figure class="network-art">
       <div class="network-heading"><span class="status-dot"></span>{e(t["diagram"])}</div>
@@ -180,9 +197,11 @@ def page(code):
   <article class="download-card"><h2>{e(t["downloadTitle"])}</h2><p>{e(t["downloadIntro"])}</p><div class="release-meta"><span class="release-number">v{e(r["version"])}</span><span class="release-state">{e(t["current"])}</span></div><p class="file-info">{e(t["package"])} · {amount(code,r["bytes"])} kB · <time datetime="{e(r["date"])}">{e(r["date"])}</time></p>
   <div class="actions"><a class="button primary" href="{e(zip_url)}">↓ {e(t["download"])}</a>{mirror}</div>
   <div class="hash-box"><div class="hash-label"><strong>{e(t["checksum"])}</strong><button class="copy-button" type="button" hidden id="copy-hash" data-copied="{e(t["copied"])}" data-fail="{e(t["copyFail"])}">{e(t["copy"])}</button></div><code id="zip-hash">{e(r["sha256"])}</code><span id="copy-status" role="status"></span></div>
-  <div class="link-row"><a href="{e(chk_url)}">{e(t["checksumFile"])}</a><a href="{e(release_url(r))}">{e(t["releaseNotes"])}</a></div></article>
+  <div class="link-row"><a href="{e(chk_url)}">{e(t["checksumFile"])}</a><a href="{e(release_url(r))}">{e(t["releaseNotes"])}</a></div>{vt_card}</article>
   <aside class="history-card"><h2>{e(t["history"])}</h2><ul class="history-list">{history}</ul><a href="{REPO}/releases">GitHub Releases ↗</a></aside>
-</div></section>
+</div>
+<aside class="community-card" id="community"><div><h2>{e(t["communityTitle"])}</h2><p>{e(t["communityText"])}</p></div><div class="community-actions"><a class="button star-button" href="{REPO}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">☆</span> {e(t["star"])} ↗</a><a class="button secondary" href="{SF}reviews/" target="_blank" rel="noopener noreferrer">{e(t["review"])} ↗</a><a class="text-link" href="{SF}files/stats/timeline" target="_blank" rel="noopener noreferrer">{e(t["statsLink"])} ↗</a></div></aside>
+</section>
 <section class="section docs-section" id="documentation"><div class="wrap"><h2>{e(t["docsTitle"])}</h2><ol class="steps">{steps}</ol><a class="text-link" href="{e(docs)}">{e(t["docsLink"])} ↗</a><div class="note"><h3>{e(t["limitsTitle"])}</h3><p>{e(t["limits"])}</p></div></div></section>
 <section class="section wrap" id="privacy"><h2>{e(t["trustTitle"])}</h2><div class="trust-grid"><article class="trust"><h3>{e(t["privacyTitle"])}</h3><p>{e(t["privacy"])}</p></article><article class="trust"><h3>{e(t["securityTitle"])}</h3><p>{e(t["security"])}</p><p class="small">{e(t["verify"])}</p><pre><code>Get-FileHash -Algorithm SHA256 -LiteralPath "{e(r["zip"])}"</code></pre></article></div></section>
 <section class="section faq-section" id="faq"><div class="wrap faq-wrap"><h2>{e(t["faqTitle"])}</h2><div class="faq-list">{faq}</div></div></section>

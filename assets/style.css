@@ -172,3 +172,26 @@ pre{margin:0;background:var(--navy);border-radius:8px;color:#e3f3ff;padding:14px
   .actions .button{width:100%}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+
+/* Release-specific security evidence and genuine community actions. */
+.vt-hero{display:inline-block;margin-top:12px;color:#b5ffe4;font-size:.86rem}
+.vt-hero:hover{color:white}
+.vt-card{border:1px solid #6da894;border-radius:12px;background:#102d32;padding:18px;margin-top:22px}
+.vt-summary{display:flex;align-items:center;gap:14px;margin-bottom:12px}
+.vt-summary h3{margin:0 0 3px;color:#edfdf6}
+.vt-summary span{color:#c4e6d9;font-size:.84rem}
+.vt-score{display:grid;place-items:center;flex:none;width:76px;height:76px;border:3px solid #48bf97;border-radius:50%;font-size:1.55rem;font-weight:780;color:#a5f8d7;letter-spacing:-.05em}
+.vt-file{font-size:.85rem;color:#c3dfd4;margin:8px 0}
+.vt-file code{display:block;color:#d9fff0;overflow-wrap:anywhere;word-break:break-all;margin:3px 0 12px}
+.vt-card p{font-size:.84rem;color:#cee4dc;margin:0 0 8px}
+.vt-card a{color:#b6ffe3;text-decoration:underline;font-weight:650;font-size:.88rem}
+.community-card{margin-top:22px;padding:24px 28px;border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:center}
+.community-card h2{font-size:1.55rem;margin-bottom:9px}
+.community-card p{color:var(--muted);margin:0;font-size:.94rem}
+.community-actions{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.community-actions .text-link{padding:6px 3px;font-size:.87rem}
+.star-button{color:#fff;background:var(--navy);border-color:var(--navy)}
+.star-button:hover{background:#1e4268}
+.star-button span{color:#ffd26e;font-size:1.4rem;line-height:1}
+@media(max-width:760px){.community-card{grid-template-columns:1fr;padding:20px;gap:14px}}
+@media(max-width:440px){.community-actions .button{width:100%}.vt-score{width:64px;height:64px;font-size:1.3rem}}

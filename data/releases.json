@@ -1,5 +1,5 @@
 {
-  "siteVersion": "1.0.0",
+  "siteVersion": "1.1.0",
   "current": "2.2.0.1",
   "releases": [
     {
@@ -9,7 +9,15 @@
       "bytes": 109192,
       "sha256": "58e4f6ccdd9d0ca1883d60e216a095562025fb14f94d9c49120d0085de5f5e3e",
       "checksum": "SHA256SUMS.txt",
-      "sourceforge": "https://sourceforge.net/projects/redscopeipscanner/files/v2.2.0.1/"
+      "sourceforge": "https://sourceforge.net/projects/redscopeipscanner/files/v2.2.0.1/",
+      "virustotal": {
+        "sha256": "6d89b1025f95759a88c4a57ab461691e4978844ce917797b60e04536351cc460",
+        "file": "RedScope.exe",
+        "detections": 0,
+        "engines": 70,
+        "observed": "2026-12-27",
+        "url": "https://www.virustotal.com/gui/file/6d89b1025f95759a88c4a57ab461691e4978844ce917797b60e04536351cc460"
+      }
     },
     {
       "version": "2.1.0.3",

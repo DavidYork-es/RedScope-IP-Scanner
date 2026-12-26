@@ -1,6 +1,6 @@
 # RedScope IP Scanner — official website
 
-Website v1.0.0, maintained by DavidYork.
+Website v1.1.0, maintained by DavidYork.
 
 This branch publishes the official RedScope site at
 https://davidyork-es.github.io/RedScope-IP-Scanner/ using GitHub Pages from the
@@ -49,3 +49,12 @@ on the official SourceForge project and only loaded by an explicit visitor
 action. It is not labelled as a screenshot of the current edition.
 Links lead to the official release, documentation and SourceForge project.
 GitHub and SourceForge have their own service privacy policies.
+
+## Release-specific evidence and community
+
+A VirusTotal report can be recorded in the corresponding release entry as
+`virustotal` (EXE SHA-256, report URL, filename, detections, engine count,
+observation date). This is separate from the ZIP hash. A new release starts
+without a report until one is supplied and reviewed. Community buttons link to
+GitHub stars and SourceForge reviews; votes are registered by those official
+services, not in this static website.
