@@ -1,0 +1,24 @@
+{
+  "siteVersion": "1.0.0",
+  "current": "2.2.0.1",
+  "releases": [
+    {
+      "version": "2.2.0.1",
+      "date": "2026-12-26",
+      "zip": "RedScope.v2.2.0.1.zip",
+      "bytes": 109192,
+      "sha256": "58e4f6ccdd9d0ca1883d60e216a095562025fb14f94d9c49120d0085de5f5e3e",
+      "checksum": "SHA256SUMS.txt",
+      "sourceforge": "https://sourceforge.net/projects/redscopeipscanner/files/v2.2.0.1/"
+    },
+    {
+      "version": "2.1.0.3",
+      "date": "2026-11-08",
+      "zip": "RedScope_v2.1.0.3_Windows_Portable.zip",
+      "bytes": 88369,
+      "sha256": "4deddbc113cbac76d64e8b41adcb1a52da385c254e87fc13e1ba68c2145ea57e",
+      "checksum": "SHA256SUMS.txt",
+      "sourceforge": "https://sourceforge.net/projects/redscopeipscanner/files/v2.1.0.3/"
+    }
+  ]
+}
